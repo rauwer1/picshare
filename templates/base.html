@@ -65,14 +65,25 @@
 </head>
 
 <body>
-
-    <div class="main">
-        <h1>PicShare</h1>
-        <p>Делитесь своими лучшими кадрами</p>
-        <button class="btn-light">Войти</button>
-        <button class="btn-outline">Регистрация</button>
-    </div>
-
+    <header>
+        <nav class="navbar navbar-light bg-light">
+            <div class="main">
+                <h1>PicShare</h1>
+                <p>Делитесь своими лучшими кадрами</p>
+                {% if current_user.is_authenticated %}
+                <a class="navbar-brand" href="/logout">{{ current_user.name }} {{ current_user.surname }}</a>
+                {% else %}
+                <p>
+                    <a href="/login"><button class="btn-light">Войти</button></a>
+                    <a href="/register"><button class="btn-outline">Регистрация</button></a>
+                </p>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+    <main role="main" class="container">
+        {% block content %}{% endblock %}
+    </main>
 
 </body>
 
