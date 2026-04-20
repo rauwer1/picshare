@@ -1,30 +1,65 @@
 {% extends "base.html" %}
 
 {% block content %}
-<h1>Authorization</h1>
-<form action="" method="post">
-    {{ form.hidden_tag() }}
-    <p>
-        {{ form.email.label }}<br>
-        {{ form.email(class="form-control", type="email") }}<br>
-        {% for error in form.email.errors %}
-    <div class="alert alert-danger" role="alert">
-        {{ error }}
-    </div>
-    {% endfor %}
-    </p>
-    <p>
-        {{ form.password.label }}<br>
-        {{ form.password(class="form-control", type="password") }}<br>
-        {% for error in form.password.errors %}
-    <div class="alert alert-danger" role="alert">
-        {{ error }}
-    </div>
-    {% endfor %}
-    </p>
-    <p>{{ form.remember_me() }} {{ form.remember_me.label }}</p>
-    <p>{{ form.submit(type="submit", class="btn btn-primary") }}</p>
-    <div>{{ message }}</div>
-</form>
+<style>
+    .form-container {
+        max-width: 400px;
+        margin: 40px auto;
+        padding: 30px;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
 
+    .form-control {
+        width: 100%;
+        padding: 10px;
+        margin-top: 5px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        box-sizing: border-box;
+        font-size: 14px;
+    }
+
+    .btn-primary {
+        width: 100%;
+        background: #764ba2;
+        color: white;
+        padding: 12px;
+        border-radius: 25px;
+        border: none;
+        cursor: pointer;
+        font-size: 16px;
+        margin-top: 15px;
+        transition: 0.3s;
+    }
+
+    .btn-primary:hover {
+        background: #5d77ec;
+    }
+</style>
+
+<div class="form-container">
+    <h2 style="text-align: center; color: #505050; margin-bottom: 20px;">Регистрация</h2>
+
+    <form action="" method="post">
+        {{ form.hidden_tag() }}
+
+        {% for field in [form.email, form.password] %}
+        <p>
+            {{ field.label }}<br>
+            {{ field(class="form-control") }}
+            {% for error in field.errors %}
+        <div style="color: red; font-size: 12px; margin-top: 5px;">{{ error }}</div>
+        {% endfor %}
+        </p>
+        {% endfor %}
+
+        <p>{{ form.submit(class="btn-primary") }}</p>
+
+        {% if message %}
+        <p style="text-align: center; color: red;">{{ message }}</p>
+        {% endif %}
+    </form>
+</div>
 {% endblock %}
