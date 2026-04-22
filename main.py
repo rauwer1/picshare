@@ -13,6 +13,9 @@ from data.login_form import LoginForm
 from data.register import RegisterForm
 
 app = Flask(__name__)
+app.config['SECRET_KEY'] = 'your_secret_key_here' 
+login_manager = LoginManager()
+login_manager.init_app(app)
 
 
 @app.route("/")
