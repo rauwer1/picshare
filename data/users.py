@@ -19,7 +19,7 @@ class User(SqlAlchemyBase, UserMixin):
     modified_date = sqlalchemy.Column(
         sqlalchemy.DateTime, default=datetime.datetime.now
     )
-
+    avatar_url = sqlalchemy.Column(sqlalchemy.String, nullable=True, default='https://res.cloudinary.com/dimgey3bf/image/upload/v1777206140/1000_F_331699188_lRpvqxO5QRtwOM05gR50ImaaJgBx68vi_yskupy.jpg')
 
     def set_password(self, password):
         self.hashed_password = generate_password_hash(password)

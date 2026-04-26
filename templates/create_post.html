@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="form-container">
+    <h2>Создать пост</h2>
+    <form method="post" enctype="multipart/form-data">
+        <p>
+            <textarea name="text" class="form-control" placeholder="Что у вас нового?"></textarea>
+        </p>
+        <p>
+            <input type="file" name="file" accept="image/*" required>
+        </p>
+        <button type="submit" class="btn-primary">Опубликовать</button>
+    </form>
+</div>
+{% endblock %}

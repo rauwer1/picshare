@@ -1,4 +1,4 @@
-from flask import Flask, render_template, redirect, make_response
+from flask import Flask, render_template, redirect, make_response, request
 from flask_login import (
     LoginManager,
     login_user,
@@ -11,11 +11,23 @@ from data import db_session
 from data.users import User
 from data.login_form import LoginForm
 from data.register import RegisterForm
+from data.posts import Post
+
+import cloudinary
+import cloudinary.uploader
+import os
+
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'your_secret_key_here' 
 login_manager = LoginManager()
 login_manager.init_app(app)
+
+cloudinary.config(
+    cloud_name=os.environ.get('dimgey3bf'),
+    api_key=os.environ.get('469611427368527'),
+    api_secret=os.environ.get('JDwKaWt7PkYrHyJuChzNKxzhZnQ')
+)
 
 
 @app.route("/")
@@ -87,6 +99,30 @@ def profile():
 def logout():
     logout_user()
     return redirect("/")
+
+
+@app.route('/create_post', methods=['GET', 'POST'])
+@login_required
+def create_post():
+    if request.method == 'POST':
+        text = request.form.get('text')
+        file = request.files.get('file')
+        
+        if file:
+            upload_result = cloudinary.uploader.upload(file)
+            image_url = upload_result.get('secure_url')
+            
+            db_sess = db_session.create_session()
+            post = Post(
+                text=text,
+                image_url=image_url,
+                user_id=current_user.id
+            )
+            db_sess.add(post)
+            db_sess.commit()
+            return redirect('/')
+            
+    return render_template("create_post.html", title="Создание поста")
 
 
 if __name__ == "__main__":
