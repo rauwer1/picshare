@@ -24,11 +24,11 @@ login_manager = LoginManager()
 login_manager.init_app(app)
 
 cloudinary.config(
-    cloud_name=os.environ.get('dimgey3bf'),
-    api_key=os.environ.get('469611427368527'),
-    api_secret=os.environ.get('JDwKaWt7PkYrHyJuChzNKxzhZnQ')
+    cloud_name='dimgey3bf',
+    api_key='469611427368527',
+    api_secret='JDwKaWt7PkYrHyJuChzNKxzhZnQ',
+    secure=True
 )
-
 
 @app.route("/")
 def base():
