@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="review-page">
+    <p><strong>Автор:</strong> {{ get_username_by_id(post.user_id) }}</p>
+    <p>{{ post.text }}</p>
+    <img src="{{ post.image_url }}" width="200">
+    <a href="/all_reviews">Назад к списку отзывов</a>
+</div>
+{% endblock %}

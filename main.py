@@ -19,16 +19,17 @@ import os
 
 
 app = Flask(__name__)
-app.config['SECRET_KEY'] = 'your_secret_key_here' 
+app.config["SECRET_KEY"] = "your_secret_key_here"
 login_manager = LoginManager()
 login_manager.init_app(app)
 
 cloudinary.config(
-    cloud_name='dimgey3bf',
-    api_key='469611427368527',
-    api_secret='JDwKaWt7PkYrHyJuChzNKxzhZnQ',
-    secure=True
+    cloud_name="dimgey3bf",
+    api_key="469611427368527",
+    api_secret="JDwKaWt7PkYrHyJuChzNKxzhZnQ",
+    secure=True,
 )
+
 
 @app.route("/")
 def base():
@@ -46,8 +47,7 @@ def login():
     form = LoginForm()
     if form.validate_on_submit():
         db_sess = db_session.create_session()
-        user = db_sess.query(User).filter(
-            User.email == form.email.data).first()
+        user = db_sess.query(User).filter(User.email == form.email.data).first()
         if user and user.check_password(form.password.data):
             login_user(user, remember=form.remember_me.data)
             return redirect("/")
@@ -89,9 +89,13 @@ def reqister():
     return render_template("register.html", title="Регистрация", form=form)
 
 
-@app.route("/profile")
-def profile():
-    return render_template("profile.html", title="Profile")
+@app.route("/profile/<int:user_id>")
+def profile(user_id):
+    db_sess = db_session.create_session()
+    user = db_sess.query(User).filter(User.id == user_id).first()
+    if not user:
+        return 'Пользователь не найден', 404
+    return render_template("profile.html", user=user)
 
 
 @app.route("/logout")
@@ -101,28 +105,48 @@ def logout():
     return redirect("/")
 
 
-@app.route('/create_post', methods=['GET', 'POST'])
+@app.route("/create_post", methods=["GET", "POST"])
 @login_required
 def create_post():
-    if request.method == 'POST':
-        text = request.form.get('text')
-        file = request.files.get('file')
-        
+    if request.method == "POST":
+        text = request.form.get("text")
+        file = request.files.get("file")
+
         if file:
             upload_result = cloudinary.uploader.upload(file)
-            image_url = upload_result.get('secure_url')
-            
+            image_url = upload_result.get("secure_url")
+
             db_sess = db_session.create_session()
-            post = Post(
-                text=text,
-                image_url=image_url,
-                user_id=current_user.id
-            )
+            post = Post(text=text, image_url=image_url, user_id=current_user.id)
             db_sess.add(post)
             db_sess.commit()
-            return redirect('/')
-            
+            return redirect("/")
+
     return render_template("create_post.html", title="Создание поста")
+
+
+@app.route("/post/<int:id>", methods=["GET", "POST"])
+@login_required
+def post(id):
+    db_sess = db_session.create_session()
+    post = db_sess.query(Post).filter(Post.id == id).first()
+
+    if not post:
+        return "Пост не найден", 404
+
+    return render_template("post.html", post=post)
+
+
+@app.context_processor
+def utility_processor():
+    def get_username_by_id(user_id):
+        db_sess = db_session.create_session()
+        user = db_sess.get(User, user_id)
+        if user:
+            return user.username
+        else:
+            return 'Неизвестный'
+    return dict(get_username_by_id=get_username_by_id)
 
 
 if __name__ == "__main__":
