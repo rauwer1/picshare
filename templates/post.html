@@ -1,10 +1,13 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="review-page">
-    <p><strong>Автор:</strong> {{ get_username_by_id(post.user_id) }}</p>
+<div class="post-page">
+    <a href="{{ url_for('profile', user_id=post.user_id) }}"><button class="author-btn">Автор: {{ get_username_by_id(post.user_id) }}</button></a>
     <p>{{ post.text }}</p>
-    <img src="{{ post.image_url }}" width="200">
-    <a href="/all_reviews">Назад к списку отзывов</a>
+    
+    <img src="{{ post.image_url }}" alt="Фото поста">
+    
+    <br>
+    <a href="/all_posts" class="back-link">← Назад к списку постов</a>
 </div>
 {% endblock %}
