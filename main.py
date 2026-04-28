@@ -47,7 +47,8 @@ def login():
     form = LoginForm()
     if form.validate_on_submit():
         db_sess = db_session.create_session()
-        user = db_sess.query(User).filter(User.email == form.email.data).first()
+        user = db_sess.query(User).filter(
+            User.email == form.email.data).first()
         if user and user.check_password(form.password.data):
             login_user(user, remember=form.remember_me.data)
             return redirect("/")
@@ -117,7 +118,8 @@ def create_post():
             image_url = upload_result.get("secure_url")
 
             db_sess = db_session.create_session()
-            post = Post(text=text, image_url=image_url, user_id=current_user.id)
+            post = Post(text=text, image_url=image_url,
+                        user_id=current_user.id)
             db_sess.add(post)
             db_sess.commit()
             return redirect("/")
@@ -135,6 +137,18 @@ def post(id):
         return "Пост не найден", 404
 
     return render_template("post.html", post=post)
+
+
+@app.route("/see_posts")
+@login_required
+def see_posts():
+    db_sess = db_session.create_session()
+    posts = db_sess.query(Post).order_by(Post.id.desc()).all()
+    user_ids = {post.user_id for post in posts}
+    users = db_sess.query(User).filter(User.id.in_(user_ids)).all()
+    username_by_id = {user.id: user.username for user in users}
+    db_sess.close()
+    return render_template("see_posts.html", posts=posts, username_by_id=username_by_id)
 
 
 @app.context_processor
