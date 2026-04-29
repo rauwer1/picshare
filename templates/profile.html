@@ -4,8 +4,12 @@
 <div
     style="max-width: 500px; margin: 50px auto; background: white; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); overflow: hidden;">
     <div
-        style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; text-align: center;">
+        style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 60px; text-align: center;">
         <h2>Мой профиль</h2>
+    </div>
+
+    <div class="profile-avatar-container">
+        <img src="{{ user.avatar_url }}" class="profile-avatar" alt="Avatar">
     </div>
 
     <div style="padding: 30px;">
@@ -32,6 +36,9 @@
             <div style="font-size: 18px; padding: 10px; background: #f5f5f5; border-radius: 8px;">{{ user.email
                 }}</div>
         </div>
+        {% if user.id == current_user.id%}
+        <a href="/edit_profile"><button class="btn-primary">Редактировать</button></a>
+        {% endif %}
     </div>
 </div>
 {% endblock %}

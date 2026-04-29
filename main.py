@@ -16,6 +16,7 @@ from data.posts import Post
 import cloudinary
 import cloudinary.uploader
 import os
+from random import shuffle
 
 
 app = Flask(__name__)
@@ -47,8 +48,7 @@ def login():
     form = LoginForm()
     if form.validate_on_submit():
         db_sess = db_session.create_session()
-        user = db_sess.query(User).filter(
-            User.email == form.email.data).first()
+        user = db_sess.query(User).filter(User.email == form.email.data).first()
         if user and user.check_password(form.password.data):
             login_user(user, remember=form.remember_me.data)
             return redirect("/")
@@ -95,7 +95,7 @@ def profile(user_id):
     db_sess = db_session.create_session()
     user = db_sess.query(User).filter(User.id == user_id).first()
     if not user:
-        return 'Пользователь не найден', 404
+        return "Пользователь не найден", 404
     return render_template("profile.html", user=user)
 
 
@@ -118,8 +118,7 @@ def create_post():
             image_url = upload_result.get("secure_url")
 
             db_sess = db_session.create_session()
-            post = Post(text=text, image_url=image_url,
-                        user_id=current_user.id)
+            post = Post(text=text, image_url=image_url, user_id=current_user.id)
             db_sess.add(post)
             db_sess.commit()
             return redirect("/")
@@ -144,11 +143,35 @@ def post(id):
 def see_posts():
     db_sess = db_session.create_session()
     posts = db_sess.query(Post).order_by(Post.id.desc()).all()
+    shuffle(posts)
     user_ids = {post.user_id for post in posts}
     users = db_sess.query(User).filter(User.id.in_(user_ids)).all()
     username_by_id = {user.id: user.username for user in users}
     db_sess.close()
     return render_template("see_posts.html", posts=posts, username_by_id=username_by_id)
+
+
+@app.route("/edit_profile", methods=["GET", "POST"])
+@login_required
+def edit_profile():
+    db_sess = db_session.create_session()
+    user = db_sess.query(User).filter(User.id == current_user.id).first()
+
+    if request.method == "POST":
+        user.name = request.form.get("name")
+        user.surname = request.form.get("surname")
+        user.username = request.form.get("username")
+        user.email = request.form.get("email")
+        
+        file = request.files.get("avatar")
+        if file:
+            upload_result = cloudinary.uploader.upload(file)
+            user.avatar_url = upload_result.get("secure_url")
+
+        db_sess.commit()
+        return redirect(f"/profile/{user.id}")
+
+    return render_template("edit_profile.html", user=user)
 
 
 @app.context_processor
@@ -159,7 +182,8 @@ def utility_processor():
         if user:
             return user.username
         else:
-            return 'Неизвестный'
+            return "Неизвестный"
+
     return dict(get_username_by_id=get_username_by_id)
 
 

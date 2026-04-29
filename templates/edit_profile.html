@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="form-container" style="max-width: 500px;">
+    <h2 style="text-align: center; color: #764ba2;">Редактировать профиль</h2>
+    
+    <form action="" method="post" enctype="multipart/form-data">
+        <div style="margin-bottom: 15px;">
+            <label>Имя</label>
+            <input type="text" name="name" class="form-control" value="{{ user.name }}" required>
+        </div>
+
+        <div style="margin-bottom: 15px;">
+            <label>Фамилия</label>
+            <input type="text" name="surname" class="form-control" value="{{ user.surname }}" required>
+        </div>
+
+        <div style="margin-bottom: 15px;">
+            <label>Логин</label>
+            <input type="text" name="username" class="form-control" value="{{ user.username }}" required>
+        </div>
+
+        <div style="margin-bottom: 15px;">
+            <label>Email</label>
+            <input type="email" name="email" class="form-control" value="{{ user.email }}" required>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <label>Сменить аватарку</label>
+            <input type="file" name="avatar" class="form-control" accept="image/*">
+        </div>
+
+        <button type="submit" class="btn-primary">Сохранить</button>
+        <a href="/profile/{{ user.id }}" style="display: block; text-align: center; margin-top: 15px; color: gray; text-decoration: none;">Отмена</a>
+    </form>
+</div>
+{% endblock %}
