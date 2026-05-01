@@ -174,6 +174,21 @@ def edit_profile():
     return render_template("edit_profile.html", user=user)
 
 
+@app.route("/search")
+def search_user():
+    username = request.args.get("username")
+    if not username:
+        return redirect("/")
+
+    db_sess = db_session.create_session()
+    user = db_sess.query(User).filter(User.username.contains(username)).first()
+
+    if user:
+        return redirect(f"/profile/{user.id}")
+    else:
+        return redirect("/")
+
+
 @app.context_processor
 def utility_processor():
     def get_username_by_id(user_id):
@@ -182,7 +197,7 @@ def utility_processor():
         if user:
             return user.username
         else:
-            return "Неизвестный"
+            return "Неизвестный", 404
 
     return dict(get_username_by_id=get_username_by_id)
 

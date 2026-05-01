@@ -196,3 +196,46 @@ button {
     background-color: #eee;
     box-shadow: 0 4px 10px rgba(0,0,0,0.1);
 }
+
+.search-form {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    height: 38px;
+}
+
+.search-input {
+    padding: 0px 20px;
+    border-radius: 20px 0 0 20px;
+    border: 1px solid #ddd;
+    border-right: none;
+    outline: none;
+    width: 250px;
+    transition: 0.3s;
+    box-sizing: border-box;
+}
+
+.search-input:focus {
+    width: 300px;
+    border-color: #764ba2;
+}
+
+.btn-search {
+    margin: 0;
+    padding: 0px 20px;
+    background: #764ba2;
+    color: white;
+    border: 1px solid #764ba2;
+    border-radius: 0 20px 20px 0;
+    cursor: pointer;
+    font-size: 14px;
+    height: 100%;
+    box-sizing: border-box;
+}
+
+.btn-search:hover {
+    background: #5d77ec;
+}

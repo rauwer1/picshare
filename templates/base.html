@@ -11,6 +11,10 @@
 
     <header class="header">
         <a href="/" class="logo">PicShare</a>
+        <form action="/search" method="get" class="search-form">
+            <input type="text" name="username" placeholder="Поиск пользователя..." class="search-input">
+            <button type="submit" class="btn-search">Найти</button>
+        </form>
         <nav>
             {% if current_user.is_authenticated %}
             <a href="/create_post"><button class="btn-light">Создать пост</button></a>
