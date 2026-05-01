@@ -40,5 +40,23 @@
         <a href="/edit_profile"><button class="btn-primary">Редактировать</button></a>
         {% endif %}
     </div>
-</div>
-{% endblock %}
+    <hr style="margin: 40px 0; border: 0; border-top: 1px solid #ddd;">
+
+    <h3 style="text-align: center; color: #764ba2;">Публикации пользователя</h3>
+
+    <div class="posts-container">
+        {% if posts %}
+        {% for post in posts %}
+        <div class="post-item">
+            <img src="{{ post.image_url }}" alt="Post image">
+            <div class="post-info">
+                <p>{{ post.text }}</p>
+                <a href="/post/{{ post.id }}" class="btn-detail">Читать полностью →</a>
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <p style="text-align: center; color: gray;">Пока нет ни одного поста 😢</p>
+        {% endif %}
+    </div>
+    {% endblock %}

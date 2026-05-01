@@ -96,7 +96,8 @@ def profile(user_id):
     user = db_sess.query(User).filter(User.id == user_id).first()
     if not user:
         return "Пользователь не найден", 404
-    return render_template("profile.html", user=user)
+    user_posts = db_sess.query(Post).filter(Post.user_id == user_id).order_by(Post.id.desc()).all()
+    return render_template("profile.html", user=user, posts=user_posts)
 
 
 @app.route("/logout")
