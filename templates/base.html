@@ -1,50 +1,95 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
-
-<head>
-    <meta charset="UTF-8">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, shrink-to-fit=no"
+    />
     <title>PicShare</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-</head>
 
-<body>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
 
+  <body>
     <header class="header">
-        <a href="/" class="logo">PicShare</a>
-        <form action="/search" method="get" class="search-form">
-            <input type="text" name="username" placeholder="Поиск пользователя..." class="search-input">
-            <button type="submit" class="btn-search">Найти</button>
-        </form>
-        <nav>
-            {% if current_user.is_authenticated %}
-            <a href="/create_post"><button class="btn-light">Создать пост</button></a>
-            <a href="{{ url_for('profile', user_id=current_user.id) }}"><button class="btn-light">Профиль</button></a>
-            <a href="/logout"><button class="btn-logout">Выйти</button></a>
-            {% else %}
-            <a href="/login"><button class="btn-light">Войти</button></a>
-            {% endif %}
-        </nav>
+      <a href="/" class="logo"> <i class="bi bi-camera-fill"></i> PicShare </a>
+
+      <form action="/search" method="get" class="search-form">
+        <input
+          type="text"
+          name="username"
+          placeholder="Поиск пользователя..."
+          class="search-input"
+        />
+        <button type="submit" class="btn-search">Найти</button>
+      </form>
+
+      <nav>
+        {% if current_user.is_authenticated %}
+        <a href="/create_post"
+          ><button class="btn-light">Создать пост</button></a
+        >
+        <a href="{{ url_for('profile', user_id=current_user.id) }}"
+          ><button class="btn-light">Профиль</button></a
+        >
+        <a href="/logout"><button class="btn-logout">Выйти</button></a>
+        {% else %}
+        <a href="/login"><button class="btn-light">Войти</button></a>
+        <a href="/register"><button class="btn-outline">Регистрация</button></a>
+        {% endif %}
+      </nav>
     </header>
 
     <section class="main">
-        <h1>PicShare</h1>
-        <p>Делитесь своими лучшими кадрами</p>
+      <h1>PicShare</h1>
+      <p>Делитесь своими лучшими кадрами</p>
 
-        {% if not current_user.is_authenticated %}
-        <p>
-            <a href="/register"><button class="btn-outline">Регистрация</button></a>
-        </p>
-        {% else %}
-        <p>
-            <a href="/see_posts"><button class="btn-outline">Смотреть посты</button></a>
-        </p>
-        {% endif %}
+      {% if not current_user.is_authenticated %}
+      <p>
+        <a href="/register"><button class="btn-outline">Регистрация</button></a>
+      </p>
+      {% else %}
+      <p>
+        <a href="/see_posts"
+          ><button class="btn-outline">Смотреть посты</button></a
+        >
+      </p>
+      {% endif %}
     </section>
 
-    <main role="main" class="container">
-        {% block content %}{% endblock %}
-    </main>
-
-</body>
-
+    {% if request.endpoint == 'index' or request.path == '/' %}
+    <section class="features">
+      <div class="features-container">
+        <div class="feature-item">
+          <i class="bi bi-cloud-upload feature-icon"></i>
+          <h3>Загружайте фото</h3>
+          <p>Делитесь своими моментами с другими</p>
+        </div>
+        <div class="feature-item">
+          <i class="bi bi-people feature-icon"></i>
+          <h3>Смотрите ленту</h3>
+          <p>Вдохновляйтесь публикациями других</p>
+        </div>
+        <div class="feature-item">
+          <i class="bi bi-heart feature-icon"></i>
+          <h3>Ставьте лайки</h3>
+          <p>Оценивайте лучшие кадры</p>
+        </div>
+      </div>
+    </section>
+    {% endif %}
+    <main role="main" class="container">{% block content %}{% endblock %}</main>
+  </body>
 </html>
