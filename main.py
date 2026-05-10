@@ -188,6 +188,20 @@ def search_user():
         return redirect(f"/profile/{user.id}")
     else:
         return redirect("/")
+    
+@app.route("/delete_profile", methods=["POST"])
+@login_required
+def delete_profile():
+    db_sess = db_session.create_session()
+    user = db_sess.query(User).filter(User.id == current_user.id).first()
+    if user:
+        db_sess.query(Post).filter(Post.user_id == current_user.id).delete()
+        db_sess.delete(user)
+        db_sess.commit()
+        logout_user()
+        return redirect("/")
+    
+    return "Ошибка при удалении", 404
 
 
 @app.context_processor

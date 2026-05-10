@@ -59,4 +59,11 @@
         <p style="text-align: center; color: gray;">Пока нет ни одного поста 😢</p>
         {% endif %}
     </div>
+    {% if user.id == current_user.id%}
+    <div style="margin: 50px auto; text-align: center;">
+    <form action="/delete_profile" method="post" onsubmit="return confirm('Подтвердите удаление профиля');">
+        <button type="submit" class="btn-logout">Удалить профиль</button>
+    </form>
+    {% endif %}
+</div>
     {% endblock %}
