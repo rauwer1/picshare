@@ -34,7 +34,7 @@ cloudinary.config(
 
 @app.route("/")
 def base():
-    return render_template("base.html")
+    return render_template("index.html")
 
 
 @login_manager.user_loader
