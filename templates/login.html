@@ -1,28 +1,19 @@
 {% extends "index.html" %}
-
 {% block content %}
-
 <div class="form-container">
-    <h2 style="text-align: center; color: #505050; margin-bottom: 20px;">Регистрация</h2>
-
-    <form action="" method="post">
-        {{ form.hidden_tag() }}
-
-        {% for field in [form.email, form.password] %}
-        <p>
-            {{ field.label }}<br>
-            {{ field(class="form-control") }}
-            {% for error in field.errors %}
-        <div style="color: red; font-size: 12px; margin-top: 5px;">{{ error }}</div>
-        {% endfor %}
-        </p>
-        {% endfor %}
-
-        <p>{{ form.submit(class="btn-primary") }}</p>
-
-        {% if message %}
-        <p style="text-align: center; color: red;">{{ message }}</p>
-        {% endif %}
-    </form>
+  <h2>С возвращением</h2>
+  <form action="" method="post">
+    {{ form.hidden_tag() }}
+    {% for field in [form.email, form.password] %}
+    <p>
+      {{ field.label }}
+      {{ field(class="form-control") }}
+      {% for error in field.errors %}<div style="color:#b94f4a;font-size:13px;margin-top:5px;">{{ error }}</div>{% endfor %}
+    </p>
+    {% endfor %}
+    <p>{{ form.submit(class="btn-primary") }}</p>
+    {% if message %}<p style="text-align:center;color:#b94f4a;">{{ message }}</p>{% endif %}
+  </form>
+  <p style="text-align:center;color:#718078;">Нет аккаунта? <a href="/register">Зарегистрироваться</a></p>
 </div>
 {% endblock %}
