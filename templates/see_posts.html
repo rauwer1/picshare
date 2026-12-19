@@ -1,73 +1,27 @@
 {% extends "index.html" %}
-
 {% block content %}
-<div class="form-container" style="max-width: 800px;">
-    <h1 style="text-align: center; color: #764ba2;">Все посты</h1>
-    {% if posts %}
+<div style="max-width:800px;margin:34px auto;">
+  <h1 style="margin:0 0 22px;font-size:30px;letter-spacing:-1px;">Лента</h1>
+  {% if posts %}
     {% for post in posts %}
-    <div class="post-card" style="
-            margin-bottom: 30px;
-            padding: 20px;
-            border: 1px solid #ddd;
-            border-radius: 15px;
-            background: white;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        ">
-        <div style="
-                color: #666;
-                font-size: 14px;
-                margin-bottom: 15px;
-                padding-bottom: 10px;
-                border-bottom: 1px solid #eee;
-            ">
-            <span style="font-weight: bold; color: #764ba2;">
-                👤 {{ username_by_id[post.user_id] }}
-            </span>
-        </div>
-
-        <div class="post-content">
-            <p style="font-size: 16px; line-height: 1.5; color: #333;">
-                {{ post.text[:300] }}{% if post.text|length > 300 %}...{% endif %}
-            </p>
-
-            {% if post.image_url %}
-            <div style="text-align: center; margin: 15px 0;">
-                <img src="{{ post.image_url }}" alt="Post image" style="
-                        max-width: 100%;
-                        max-height: 300px;
-                        border-radius: 10px;
-                        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-                    ">
-            </div>
-            {% endif %}
-        </div>
-
-        <div style="margin-top: 15px; text-align: right;">
-            <a href="/post/{{ post.id }}" style="
-                    display: inline-block;
-                    padding: 8px 20px;
-                    background: #764ba2;
-                    color: white;
-                    text-decoration: none;
-                    border-radius: 25px;
-                    font-size: 14px;
-                    transition: 0.3s;
-                " onmouseover="this.style.background='#5d77ec'" onmouseout="this.style.background='#764ba2'">
-                Читать полностью →
-            </a>
-        </div>
-    </div>
+    <article class="post-card">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;padding-bottom:13px;border-bottom:1px solid #e4eae5;">
+        <span style="display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#eaf5ee;color:#1e7657;"><i class="bi bi-person-fill"></i></span>
+        <a href="{{ url_for('profile', user_id=post.user_id) }}" style="font-weight:750;text-decoration:none;">{{ username_by_id[post.user_id] }}</a>
+      </div>
+      <div class="post-content">
+        {% if post.text %}<p>{{ post.text[:300] }}{% if post.text|length > 300 %}…{% endif %}</p>{% endif %}
+        {% if post.image_url %}<img src="{{ post.image_url }}" alt="Фото публикации">{% endif %}
+      </div>
+      <div style="margin-top:14px;text-align:right;"><a href="/post/{{ post.id }}" class="btn-detail">Читать публикацию →</a></div>
+    </article>
     {% endfor %}
-    {% else %}
-    <div style="text-align: center; padding: 40px;">
-        <p style="font-size: 18px; color: #666;">Пока нет ни одного поста 😢</p>
-        <a href="/create_post" class="btn-primary" style="
-                display: inline-block;
-                width: auto;
-                padding: 10px 30px;
-                text-decoration: none;
-            ">Создать первый пост</a>
-    </div>
-    {% endif %}
+  {% else %}
+  <div class="form-container" style="text-align:center;">
+    <i class="bi bi-images" style="font-size:38px;color:#1e7657;"></i>
+    <p style="color:#718078;">Здесь пока пусто. Добавь первую фотографию в ленту.</p>
+    <a href="/create_post"><button class="btn-primary">Создать публикацию</button></a>
+  </div>
+  {% endif %}
 </div>
 {% endblock %}
