@@ -20,16 +20,19 @@ from random import shuffle
 
 
 app = Flask(__name__)
-app.config["SECRET_KEY"] = "your_secret_key_here"
+app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-only-change-me")
 login_manager = LoginManager()
 login_manager.init_app(app)
 
 cloudinary.config(
-    cloud_name="dimgey3bf",
-    api_key="469611427368527",
-    api_secret="JDwKaWt7PkYrHyJuChzNKxzhZnQ",
+    cloud_name=os.environ.get("CLOUDINARY_CLOUD_NAME"),
+    api_key=os.environ.get("CLOUDINARY_API_KEY"),
+    api_secret=os.environ.get("CLOUDINARY_API_SECRET"),
     secure=True,
 )
+
+# Initialize the database when imported by Gunicorn as well as when run directly.
+db_session.global_init(os.environ.get("DATABASE_PATH", "db/data.db"))
 
 
 @app.route("/")
@@ -218,5 +221,4 @@ def utility_processor():
 
 
 if __name__ == "__main__":
-    db_session.global_init("db/data.db")
     app.run()
