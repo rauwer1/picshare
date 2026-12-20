@@ -190,10 +190,42 @@ def profile(user_id):
         posts = db.query(Post).filter_by(user_id=user_id).order_by(Post.id.desc()).all()
         cards = card_data(db, posts, viewer)
         following = bool(viewer and db.get(Follow, (viewer, user_id)))
+        friends_with_viewer = bool(following and db.get(Follow, (user_id, viewer)))
         followers = db.query(Follow).filter_by(following_id=user_id).count()
         following_count = db.query(Follow).filter_by(follower_id=user_id).count()
+        friends = []
+        friend_count = 0
+        if viewer == user_id:
+            friends = connection_users(db, user_id, "friends")
+            friend_count = len(friends)
         return render_template("profile.html", user=user, cards=cards, following=following,
-                               followers=followers, following_count=following_count, viewer=viewer)
+                               followers=followers, following_count=following_count, viewer=viewer,
+                               friends=friends[:6], friend_count=friend_count,
+                               friends_with_viewer=friends_with_viewer)
+
+
+def connection_users(db, user_id, kind):
+    outgoing = {row.following_id for row in db.query(Follow).filter_by(follower_id=user_id).all()}
+    incoming = {row.follower_id for row in db.query(Follow).filter_by(following_id=user_id).all()}
+    ids = {"following": outgoing, "followers": incoming, "friends": outgoing & incoming}[kind]
+    return db.query(User).filter(User.id.in_(ids)).order_by(User.username).all()
+
+
+@app.route("/profile/<int:user_id>/connections/<kind>")
+def connections(user_id, kind):
+    if kind not in {"followers", "following", "friends"}:
+        abort(404)
+    viewer = viewer_id()
+    if kind == "friends" and viewer != user_id:
+        abort(403)
+    with db_session.create_session() as db:
+        user = db.get(User, user_id)
+        if not user:
+            abort(404)
+        people = connection_users(db, user_id, kind)
+        following = {row.following_id for row in db.query(Follow).filter_by(follower_id=viewer).all()} if viewer else set()
+        return render_template("connections.html", user=user, people=people, kind=kind,
+                               viewer=viewer, following=following)
 
 
 @app.route("/create_post", methods=["GET", "POST"])
@@ -273,7 +305,8 @@ def social_action(action, target):
                 db.add(Follow(follower_id=viewer, following_id=target))
                 db.add(Notification(recipient_id=target, actor_id=viewer))
             db.commit()
-            return jsonify(active=active)
+            mutual = active and bool(db.get(Follow, (target, viewer)))
+            return jsonify(active=active, friends=mutual)
         if action == "comment_like":
             if not db.get(Comment, target):
                 abort(404)

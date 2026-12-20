@@ -4,25 +4,44 @@
 <div class="form-panel">
   <div class="eyebrow">НОВАЯ ПУБЛИКАЦИЯ</div><h1>Поделитесь кадром</h1>
   <p class="muted">Выберите изображение и добавьте небольшую историю.</p>
-  <form method="post" enctype="multipart/form-data">
-    <div class="drop-zone" data-drop-zone>
-      <input class="file-input" id="file" type="file" name="file" accept="image/jpeg,image/png,image/gif,image/webp,image/avif" required>
-      <label class="drop-label" for="file">
+  <form method="post" enctype="multipart/form-data" data-photo-editor>
+    <div class="drop-zone" data-photo-zone>
+      <input class="file-input" id="file" type="file" name="file" accept="image/jpeg,image/png,image/gif,image/webp,image/avif" hidden disabled>
+      <button class="drop-label" type="button" data-pick-photo>
         <span class="upload-mark">{{ ui.icon('upload') }}</span>
         <strong>Перетащите изображение сюда</strong>
-        <span>или нажмите, чтобы выбрать файл</span>
+        <span class="pick-caption">Нажмите, чтобы загрузить фото</span>
         <small>JPG, PNG, GIF, WebP, AVIF</small>
-      </label>
-      <div class="file-preview" hidden>
-        <img alt="Предпросмотр изображения">
-        <span class="file-name"></span>
-        <button type="button" class="action remove-file">Убрать</button>
-      </div>
+      </button>
       <p class="file-message" role="status" aria-live="polite"></p>
     </div>
+    <section class="photo-editor" data-editor-panel hidden aria-label="Редактор фотографии">
+      <canvas data-preview aria-label="Предпросмотр фотографии"></canvas>
+      <div class="editor-tools">
+        <button class="action" type="button" data-rotate>↻ Повернуть</button>
+        <button class="action" type="button" data-reset>Сбросить</button>
+        <button class="action" type="button" data-remove>Удалить фото</button>
+      </div>
+      <label>Формат кадра
+        <select class="field" data-ratio>
+          <option value="original">Исходный</option>
+          <option value="1">Квадрат 1:1</option>
+          <option value="1.333333">Горизонтальный 4:3</option>
+          <option value="1.777778">Широкий 16:9</option>
+        </select>
+      </label>
+      <label>Масштаб <input type="range" min="1" max="3" step=".05" value="1" data-zoom></label>
+      <label>Положение по горизонтали <input type="range" min="0" max="100" value="50" data-x></label>
+      <label>Положение по вертикали <input type="range" min="0" max="100" value="50" data-y></label>
+      <small class="muted" data-file-name></small>
+    </section>
+    <noscript><label for="fallback-file">Загрузить фото</label><input id="fallback-file" type="file" name="file" accept="image/*"></noscript>
     <label for="text">Описание</label><textarea class="field" id="text" name="text" rows="5" placeholder="Что происходит на снимке?"></textarea>
     <button class="new-button submit" type="submit">Опубликовать</button>
   </form>
 </div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/photo-editor.js', v=asset_version('js/photo-editor.js')) }}" defer></script>
 {% endblock %}
 

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% import "ui.html" as ui %}
+{% block content %}
+<section class="narrow side-panel connections-panel">
+  <a class="back-link" href="{{ url_for('profile', user_id=user.id) }}">← К профилю</a>
+  <div class="eyebrow">{{ ui.icon('users') }} @{{ user.username }}</div>
+  <h1>{{ {'followers':'Подписчики', 'following':'Подписки', 'friends':'Друзья'}[kind] }}</h1>
+  <p class="muted">{{ people|length }} пользователей</p>
+  {% for person in people %}
+  <article class="connection-row">
+    <a class="author-link" href="{{ url_for('profile', user_id=person.id) }}">{{ ui.avatar(person) }}
+      <span><strong>{{ person.name or person.username }} {{ person.surname or '' }}</strong><small>@{{ person.username }}</small></span>
+    </a>
+    {{ ui.follow(person, person.id in following, viewer) }}
+  </article>
+  {% else %}<p class="muted">Здесь пока никого нет.</p>{% endfor %}
+</section>
+{% endblock %}
