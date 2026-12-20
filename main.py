@@ -19,6 +19,7 @@ from data.users import User
 from gallery_data import CREDITS, seed_gallery
 from content_import import seed_nasa_collection
 from people_search import find_people, recommend_people
+from analytics import analytics
 
 # Resolve project folders relative to this file, regardless of the launch directory.
 BASE_DIR = Path(__file__).resolve().parent
@@ -28,6 +29,7 @@ app = Flask(
     static_folder=str(BASE_DIR / "static"),
     static_url_path="/static",
 )
+app.register_blueprint(analytics)
 
 # Version static URLs by content so edited styles are fetched on the next page load.
 def asset_version(filename):

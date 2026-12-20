@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="search-page">
+  <div class="feed-heading"><div class="eyebrow">ПАНЕЛЬ УПРАВЛЕНИЯ</div>
+    <h1>Посещаемость</h1><p>Сводка посещений PicShare из Umami.</p></div>
+  <nav class="period-picker" aria-label="Период">
+    {% for key, label in [('24h','24 часа'),('7d','7 дней'),('30d','30 дней')] %}
+    <a class="{{ 'selected' if period == key else '' }}" href="{{ url_for('analytics.admin_analytics', period=key) }}"
+       {% if period == key %}aria-current="true"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </nav>
+  {% if error %}<div class="empty"><p>{{ error }}</p></div>
+  {% elif stats %}
+  <div class="metric-grid">
+    {% for key, label in [('visitors','Посетители'),('visits','Визиты'),('pageviews','Просмотры страниц')] %}
+    <article class="metric-card"><span>{{ label }}</span><strong>{{ stats[key] }}</strong></article>
+    {% endfor %}
+  </div>
+  <p class="muted">Число посетителей оценивается Umami за выбранный период.</p>
+  {% endif %}
+</section>
+{% endblock %}
