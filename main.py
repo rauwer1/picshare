@@ -16,7 +16,20 @@ from data.register import RegisterForm
 from data.social import Follow, Like, Repost
 from data.users import User
 
-app = Flask(__name__)
+# Resolve project folders relative to this file, regardless of the launch directory.
+BASE_DIR = Path(__file__).resolve().parent
+app = Flask(
+    __name__,
+    template_folder=str(BASE_DIR / "templates"),
+    static_folder=str(BASE_DIR / "static"),
+    static_url_path="/static",
+)
+
+# Send the same stylesheet and script with every rendered page. This avoids
+# missing or stale asset requests when the app is opened locally.
+site_css = (BASE_DIR / "static" / "css" / "style.css").read_text(encoding="utf-8")
+site_js = (BASE_DIR / "static" / "js" / "app.js").read_text(encoding="utf-8")
+app.jinja_env.globals.update(site_css=site_css, site_js=site_js)
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-only-change-me")
 login_manager = LoginManager(app)
 cloudinary.config(
@@ -25,7 +38,7 @@ cloudinary.config(
     api_secret=os.environ.get("CLOUDINARY_API_SECRET"),
     secure=True,
 )
-db_session.global_init(os.environ.get("DATABASE_PATH", "db/data.db"))
+db_session.global_init(os.environ.get("DATABASE_PATH", str(BASE_DIR / "db" / "data.db")))
 
 
 @login_manager.user_loader

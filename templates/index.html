@@ -6,8 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PicShare — лента кадров</title>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem('picshare-theme') || 'light'; } catch (e) {}</script>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+  <style>{{ site_css | safe }}</style>
 </head>
 <body>
 <header class="topbar">
@@ -36,5 +35,6 @@
 </header>
 <main class="page">{% block content %}{% endblock %}</main>
 <div class="toast" role="status" aria-live="polite"></div>
+<script>{{ site_js | safe }}</script>
 </body>
 </html>
