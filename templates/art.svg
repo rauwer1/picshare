@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img">
+<defs>
+  <linearGradient id="sky" x2=".8" y2="1"><stop stop-color="{{ colors[0] }}"/><stop offset="1" stop-color="{{ colors[1] }}"/></linearGradient>
+  <linearGradient id="land" x2="1" y2="1"><stop stop-color="{{ colors[2] }}"/><stop offset="1" stop-color="{{ colors[0] }}"/></linearGradient>
+  <radialGradient id="glow"><stop stop-color="{{ colors[3] }}" stop-opacity=".65"/><stop offset="1" stop-color="{{ colors[3] }}" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="800" height="600" fill="url(#sky)"/>
+{% set sx = 150 + (variant * 73) % 500 %}
+<circle cx="{{ sx }}" cy="185" r="155" fill="url(#glow)"/>
+<circle cx="{{ sx }}" cy="185" r="{{ 48 + variant % 28 }}" fill="{{ colors[3] }}" opacity=".93"/>
+{% if motif == 0 %}
+<path d="M0 360 130 210 230 310 380 155 510 300 650 205 800 325V600H0Z" fill="{{ colors[2] }}"/>
+<path d="m105 240 25-30 31 37-30-10-13 12m224-60 38-34 46 55-42-17-20 11" fill="{{ colors[3] }}" opacity=".8"/>
+{% elif motif == 1 %}
+{% for i in range(13) %}<rect x="{{ i*66-18 }}" y="{{ 260 - (i*37+variant*13)%115 }}" width="57" height="240" rx="4" fill="{{ colors[2] }}"/>{% endfor %}
+{% for i in range(18) %}<path d="M{{ i*47 }} 275v12" stroke="{{ colors[3] }}" stroke-width="5" opacity=".7"/>{% endfor %}
+{% elif motif == 2 %}
+<path d="M0 350Q150 165 330 320T800 245V600H0Z" fill="{{ colors[2] }}"/>
+<path d="M0 415Q200 270 390 390T800 315V600H0Z" fill="{{ colors[1] }}"/>
+{% else %}
+<path d="M0 335Q200 230 395 310T800 260V600H0Z" fill="{{ colors[2] }}"/>
+{% for i in range(9) %}<circle cx="{{ 65+i*90 }}" cy="{{ 310+(i*29+variant*7)%60 }}" r="{{ 14+i%3*7 }}" fill="{{ colors[3] }}" opacity=".55"/>{% endfor %}
+{% endif %}
+<path d="M0 420Q145 335 315 420T620 385T800 400V600H0Z" fill="url(#land)"/>
+<path d="M0 505Q200 410 390 500T800 465V600H0Z" fill="{{ colors[0] }}" opacity=".8"/>
+<path d="M0 550Q200 505 410 555T800 515" fill="none" stroke="{{ colors[3] }}" stroke-width="3" opacity=".35"/>
+{% for i in range(15) %}<circle cx="{{ (i*97+variant*41)%800 }}" cy="{{ 24+(i*31+variant*17)%125 }}" r="{{ 1+i%3 }}" fill="{{ colors[3] }}" opacity=".65"/>{% endfor %}
+</svg>

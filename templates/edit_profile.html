@@ -1,37 +1,15 @@
 {% extends "index.html" %}
-
 {% block content %}
-<div class="form-container" style="max-width: 500px;">
-    <h2 style="text-align: center; color: #764ba2;">Редактировать профиль</h2>
-    
-    <form action="" method="post" enctype="multipart/form-data">
-        <div style="margin-bottom: 15px;">
-            <label>Имя</label>
-            <input type="text" name="name" class="form-control" value="{{ user.name }}" required>
-        </div>
-
-        <div style="margin-bottom: 15px;">
-            <label>Фамилия</label>
-            <input type="text" name="surname" class="form-control" value="{{ user.surname }}" required>
-        </div>
-
-        <div style="margin-bottom: 15px;">
-            <label>Логин</label>
-            <input type="text" name="username" class="form-control" value="{{ user.username }}" required>
-        </div>
-
-        <div style="margin-bottom: 15px;">
-            <label>Email</label>
-            <input type="email" name="email" class="form-control" value="{{ user.email }}" required>
-        </div>
-
-        <div style="margin-bottom: 20px;">
-            <label>Сменить аватарку</label>
-            <input type="file" name="avatar" class="form-control" accept="image/*">
-        </div>
-
-        <button type="submit" class="btn-primary">Сохранить</button>
-        <a href="/profile/{{ user.id }}" style="display: block; text-align: center; margin-top: 15px; color: red; text-decoration: none;">Отмена</a>
-    </form>
+<div class="form-panel">
+  <div class="eyebrow">ПРОФИЛЬ</div><h1>Редактировать профиль</h1>
+  <form method="post" enctype="multipart/form-data">
+    {% for name, label in [('name','Имя'), ('surname','Фамилия'), ('username','Логин'), ('email','Email')] %}
+    <label for="{{ name }}">{{ label }}</label>
+    <input class="field" id="{{ name }}" name="{{ name }}" type="{{ 'email' if name == 'email' else 'text' }}" value="{{ user|attr(name) or '' }}" required>
+    {% endfor %}
+    <label for="avatar">Новое фото профиля</label><input class="field" id="avatar" type="file" name="avatar" accept="image/*">
+    <button class="new-button submit" type="submit">Сохранить</button>
+  </form>
+  <p class="form-foot"><a href="{{ url_for('profile', user_id=user.id) }}">Отмена</a></p>
 </div>
 {% endblock %}

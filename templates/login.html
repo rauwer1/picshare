@@ -1,19 +1,16 @@
 {% extends "index.html" %}
 {% block content %}
-<div class="form-container">
-  <h2>С возвращением</h2>
-  <form action="" method="post">
+<div class="form-panel">
+  <div class="eyebrow">PICSHARE</div><h1>Вход в аккаунт</h1><p class="muted">Рады видеть вас снова.</p>
+  <form method="post">
     {{ form.hidden_tag() }}
-    {% for field in [form.email, form.password] %}
-    <p>
-      {{ field.label }}
-      {{ field(class="form-control") }}
-      {% for error in field.errors %}<div style="color:#b94f4a;font-size:13px;margin-top:5px;">{{ error }}</div>{% endfor %}
-    </p>
-    {% endfor %}
-    <p>{{ form.submit(class="btn-primary") }}</p>
-    {% if message %}<p style="text-align:center;color:#b94f4a;">{{ message }}</p>{% endif %}
+    <label for="{{ form.email.id }}">Email</label>{{ form.email(class="field", placeholder="you@example.com") }}
+    <label for="{{ form.password.id }}">Пароль</label>{{ form.password(class="field") }}
+    <label class="check">{{ form.remember_me() }} Запомнить меня</label>
+    {% for field in [form.email, form.password] %}{% for error in field.errors %}<p class="error">{{ error }}</p>{% endfor %}{% endfor %}
+    {% if message %}<p class="error">{{ message }}</p>{% endif %}
+    <button class="new-button submit" type="submit">Войти</button>
   </form>
-  <p style="text-align:center;color:#718078;">Нет аккаунта? <a href="/register">Зарегистрироваться</a></p>
+  <p class="form-foot">Нет аккаунта? <a href="{{ url_for('register') }}">Зарегистрироваться</a></p>
 </div>
 {% endblock %}

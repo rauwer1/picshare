@@ -1,27 +1,34 @@
 {% extends "index.html" %}
+{% import "ui.html" as ui %}
 {% block content %}
-<div style="max-width:800px;margin:34px auto;">
-  <h1 style="margin:0 0 22px;font-size:30px;letter-spacing:-1px;">Лента</h1>
-  {% if posts %}
-    {% for post in posts %}
-    <article class="post-card">
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;padding-bottom:13px;border-bottom:1px solid #e4eae5;">
-        <span style="display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#eaf5ee;color:#1e7657;"><i class="bi bi-person-fill"></i></span>
-        <a href="{{ url_for('profile', user_id=post.user_id) }}" style="font-weight:750;text-decoration:none;">{{ username_by_id[post.user_id] }}</a>
+<div class="feed-layout">
+  <section class="feed">
+    <div class="feed-heading">
+      <div class="eyebrow">{{ ui.icon('spark') }} PICSHARE</div>
+      <h1>{{ 'Мои подписки' if following_only else 'Лента вдохновения' }}</h1>
+      <p>{{ 'Публикации авторов, на которых вы подписаны.' if following_only else 'Открывайте кадры, находите авторов и делитесь историями.' }}</p>
+    </div>
+    {% if cards %}
+    <div class="card-grid">{% for c in cards %}{{ ui.card(c) }}{% endfor %}</div>
+    {% else %}
+    <div class="empty"><h2>Пока здесь тихо</h2><p>{{ 'Подпишитесь на авторов, чтобы увидеть их публикации.' if following_only else 'Создайте первую публикацию, чтобы наполнить ленту.' }}</p>
+    <a class="new-button" href="{{ url_for('base') if following_only else url_for('create_post') }}">{{ 'Открыть ленту' if following_only else 'Создать пост' }}</a></div>
+    {% endif %}
+  </section>
+  <aside class="sidebar">
+    {% if not current_user.is_authenticated %}
+    <div class="welcome-panel"><div class="eyebrow">{{ ui.icon('spark') }} ДОБРО ПОЖАЛОВАТЬ</div><h2>Ваши кадры ждут</h2><p>Создайте профиль, чтобы ставить лайки, подписываться и делиться публикациями.</p><a class="new-button" href="{{ url_for('register') }}">Создать аккаунт</a></div>
+    {% endif %}
+    {% if suggestions %}
+    <div class="side-panel"><h2>Авторы</h2><p class="muted">Найдите интересных людей</p>
+      {% for user in suggestions %}
+      <div class="suggestion">
+        <a class="author-link" href="{{ url_for('profile', user_id=user.id) }}">{{ ui.avatar(user) }} <strong>{{ user.username }}</strong></a>
+        {{ ui.follow(user, user.id in following, viewer) }}
       </div>
-      <div class="post-content">
-        {% if post.text %}<p>{{ post.text[:300] }}{% if post.text|length > 300 %}…{% endif %}</p>{% endif %}
-        {% if post.image_url %}<img src="{{ post.image_url }}" alt="Фото публикации">{% endif %}
-      </div>
-      <div style="margin-top:14px;text-align:right;"><a href="/post/{{ post.id }}" class="btn-detail">Читать публикацию →</a></div>
-    </article>
-    {% endfor %}
-  {% else %}
-  <div class="form-container" style="text-align:center;">
-    <i class="bi bi-images" style="font-size:38px;color:#1e7657;"></i>
-    <p style="color:#718078;">Здесь пока пусто. Добавь первую фотографию в ленту.</p>
-    <a href="/create_post"><button class="btn-primary">Создать публикацию</button></a>
-  </div>
-  {% endif %}
+      {% endfor %}
+    </div>
+    {% endif %}
+  </aside>
 </div>
 {% endblock %}

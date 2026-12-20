@@ -1,16 +1,12 @@
 {% extends "index.html" %}
-
 {% block content %}
-<div class="form-container">
-    <h2>Создать пост</h2>
-    <form method="post" enctype="multipart/form-data">
-        <p>
-            <textarea name="text" class="form-control" placeholder="Что у вас нового?"></textarea>
-        </p>
-        <p>
-            <input type="file" name="file" accept="image/*" required>
-        </p>
-        <button type="submit" class="btn-primary">Опубликовать</button>
-    </form>
+<div class="form-panel">
+  <div class="eyebrow">НОВАЯ ПУБЛИКАЦИЯ</div><h1>Поделитесь кадром</h1>
+  <p class="muted">Выберите изображение и добавьте небольшую историю.</p>
+  <form method="post" enctype="multipart/form-data">
+    <label for="file">Изображение</label><input class="field" id="file" type="file" name="file" accept="image/*" required>
+    <label for="text">Описание</label><textarea class="field" id="text" name="text" rows="5" placeholder="Что происходит на снимке?"></textarea>
+    <button class="new-button submit" type="submit">Опубликовать</button>
+  </form>
 </div>
 {% endblock %}
