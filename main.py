@@ -29,7 +29,10 @@ app = Flask(
 # missing or stale asset requests when the app is opened locally.
 site_css = (BASE_DIR / "static" / "css" / "style.css").read_text(encoding="utf-8")
 site_js = (BASE_DIR / "static" / "js" / "app.js").read_text(encoding="utf-8")
-app.jinja_env.globals.update(site_css=site_css, site_js=site_js)
+app.jinja_env.globals.update(
+    site_style_tag=f"<style>\n{site_css}\n</style>",
+    site_script_tag=f"<script>\n{site_js}\n</script>",
+)
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-only-change-me")
 login_manager = LoginManager(app)
 cloudinary.config(
