@@ -44,7 +44,20 @@
   <div class="card-author">
     <a class="author-link" href="{{ url_for('profile', user_id=c.author.id) }}">{{ avatar(c.author) }} <span><strong>{{ c.author.username }}</strong><small>Автор публикации</small></span></a>
   </div>
-  {% if c.post.image_url %}<a class="card-image" href="{{ url_for('post', id=c.post.id) }}"><img src="{{ c.post.image_url }}" alt="Иллюстрация к публикации" loading="lazy"></a>{% endif %}
+  {% if c.images %}
+  <div class="post-gallery" {% if c.images|length > 1 %}data-gallery tabindex="0" aria-label="Фотографии публикации"{% endif %}>
+    {% for image in c.images %}
+    <a class="card-image gallery-slide" href="{{ url_for('post', id=c.post.id) }}" {% if not loop.first %}hidden{% endif %}>
+      <img src="{{ image }}" alt="Фото {{ loop.index }} из {{ c.images|length }}" loading="lazy">
+    </a>
+    {% endfor %}
+    {% if c.images|length > 1 %}
+    <button class="gallery-arrow previous" type="button" data-gallery-prev aria-label="Предыдущее фото">‹</button>
+    <button class="gallery-arrow next" type="button" data-gallery-next aria-label="Следующее фото">›</button>
+    <span class="gallery-count" data-gallery-count aria-live="polite">1 / {{ c.images|length }}</span>
+    {% endif %}
+  </div>
+  {% endif %}
   <div class="card-body">
     {% if c.post.text %}<p>{{ c.post.text }}</p>{% endif %}
     {% if c.credit %}<p class="photo-credit"><a href="{{ c.credit.source }}" target="_blank" rel="noopener">{{ c.credit.credit }} ↗</a></p>{% endif %}

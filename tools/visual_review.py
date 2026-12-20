@@ -101,12 +101,15 @@ async function review() {
         const blob = await new Promise(resolve => source.toBlob(resolve, 'image/png'));
         const transfer = new win.DataTransfer();
         transfer.items.add(new win.File([blob], 'sample.png', {type: 'image/png'}));
+        transfer.items.add(new win.File([blob], 'second.png', {type: 'image/png'}));
+        transfer.items.add(new win.File([blob], 'third.png', {type: 'image/png'}));
         const input = doc.querySelector('#file');
         input.files = transfer.files;
         input.dispatchEvent(new win.Event('change'));
         await new Promise(resolve => setTimeout(resolve, 300));
         const preview = doc.querySelector('[data-preview]');
         checks.preview = !doc.querySelector('[data-editor-panel]').hidden && preview.width > 0;
+        checks.multiple = doc.querySelectorAll('.photo-thumb').length === 3;
         doc.querySelector('[data-rotate]').click();
         checks.rotate = preview.height > preview.width;
         const ratio = doc.querySelector('[data-ratio]');
@@ -116,6 +119,12 @@ async function review() {
       }
       if (item.path === '/post/1') checks.comments = Boolean(doc.querySelector('#comments'));
       if (item.path === '/') {
+        const gallery = doc.querySelector('[data-gallery]');
+        if (gallery) {
+          gallery.querySelector('[data-gallery-next]').click();
+          checks.gallery = gallery.querySelector('[data-gallery-count]').textContent.startsWith('2 /');
+          gallery.querySelector('[data-gallery-prev]').click();
+        } else checks.gallery = false;
         const search = doc.querySelector('[data-people-search] input');
         search.focus();
         search.value = 'visual_demo';
@@ -340,7 +349,7 @@ def main():
         from main import app
         from data import db_session
         from data.users import User
-        from data.posts import Post
+        from data.posts import Post, PostImage
         from data.social import Follow
         probe_done = threading.Event()
         probe_results = []
@@ -357,7 +366,10 @@ def main():
             db.flush()
             db.add_all([Follow(follower_id=user.id, following_id=friend.id),
                         Follow(follower_id=friend.id, following_id=user.id)])
-            db.add(Post(user_id=user.id, text="Пейзаж на закате", image_url="/art/0.svg"))
+            post = Post(user_id=user.id, text="Пейзаж на закате", image_url="/art/0.svg")
+            db.add(post)
+            db.flush()
+            db.add_all(PostImage(post_id=post.id, position=i, image_url=f"/art/{i}.svg") for i in range(3))
             db.commit()
 
         @app.get("/__visual_review")

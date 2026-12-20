@@ -20,6 +20,38 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toast.classList.remove('visible'), 2300);
   };
+  document.querySelectorAll('[data-gallery]').forEach((gallery) => {
+    const slides = [...gallery.querySelectorAll('.gallery-slide')];
+    const count = gallery.querySelector('[data-gallery-count]');
+    let index = 0, touchX = null, suppressClick = false;
+    const show = (next) => {
+      index = (next + slides.length) % slides.length;
+      slides.forEach((slide, i) => { slide.hidden = i !== index; });
+      count.textContent = (index + 1) + ' / ' + slides.length;
+    };
+    gallery.querySelector('[data-gallery-prev]').addEventListener('click', () => show(index - 1));
+    gallery.querySelector('[data-gallery-next]').addEventListener('click', () => show(index + 1));
+    gallery.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        show(index + (event.key === 'ArrowRight' ? 1 : -1));
+      }
+    });
+    gallery.addEventListener('touchstart', (event) => { touchX = event.changedTouches[0].clientX; }, { passive: true });
+    gallery.addEventListener('touchend', (event) => {
+      if (touchX === null) return;
+      const distance = event.changedTouches[0].clientX - touchX;
+      if (Math.abs(distance) > 40) {
+        show(index + (distance < 0 ? 1 : -1));
+        suppressClick = true;
+        setTimeout(() => { suppressClick = false; }, 350);
+      }
+      touchX = null;
+    }, { passive: true });
+    gallery.addEventListener('click', (event) => {
+      if (suppressClick) { event.preventDefault(); suppressClick = false; }
+    }, true);
+  });
   const search = document.querySelector('[data-people-search]');
   if (search) {
     const input = search.querySelector('input');

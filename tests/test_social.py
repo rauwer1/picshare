@@ -73,6 +73,25 @@ class SocialFlowTest(unittest.TestCase):
         response = client.get("/search", query_string={"username": "missing"})
         self.assertEqual(response.status_code, 200)
 
+    def test_multiple_photo_post(self):
+        from io import BytesIO
+        from unittest.mock import patch
+        from werkzeug.datastructures import MultiDict
+        from data import db_session
+        from data.posts import Post, PostImage
+        client = self.app.test_client()
+        with client.session_transaction() as session:
+            session["_user_id"] = str(self.first)
+            session["_fresh"] = True
+        files = MultiDict([("file", (BytesIO(b"image"), f"{i}.png")) for i in range(3)])
+        with patch("main.save_image", side_effect=lambda file: "/uploads/" + file.filename):
+            response = client.post("/create_post", data=files, content_type="multipart/form-data")
+        self.assertEqual(response.status_code, 302)
+        with db_session.create_session() as db:
+            post = db.query(Post).order_by(Post.id.desc()).first()
+            images = db.query(PostImage).filter_by(post_id=post.id).order_by(PostImage.position).all()
+            self.assertEqual([image.image_url for image in images], [f"/uploads/{i}.png" for i in range(3)])
+
 
 if __name__ == "__main__":
     unittest.main()

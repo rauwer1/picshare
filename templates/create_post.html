@@ -3,23 +3,26 @@
 {% block content %}
 <div class="form-panel">
   <div class="eyebrow">НОВАЯ ПУБЛИКАЦИЯ</div><h1>Поделитесь кадром</h1>
-  <p class="muted">Выберите изображение и добавьте небольшую историю.</p>
+  <p class="muted">Добавьте одну или несколько фотографий и небольшую историю.</p>
   <form method="post" enctype="multipart/form-data" data-photo-editor>
     <div class="drop-zone" data-photo-zone>
-      <input class="file-input" id="file" type="file" name="file" accept="image/jpeg,image/png,image/gif,image/webp,image/avif" hidden disabled>
+      <input class="file-input" id="file" type="file" name="file" accept="image/jpeg,image/png,image/gif,image/webp,image/avif" multiple hidden disabled>
       <button class="drop-label" type="button" data-pick-photo>
         <span class="upload-mark">{{ ui.icon('upload') }}</span>
-        <strong>Перетащите изображение сюда</strong>
+        <strong>Перетащите фотографии сюда</strong>
         <span class="pick-caption">Нажмите, чтобы загрузить фото</span>
         <small>JPG, PNG, GIF, WebP, AVIF</small>
       </button>
       <p class="file-message" role="status" aria-live="polite"></p>
     </div>
     <section class="photo-editor" data-editor-panel hidden aria-label="Редактор фотографии">
+      <div class="photo-list" data-photo-list aria-label="Фотографии публикации"></div>
       <canvas data-preview aria-label="Предпросмотр фотографии"></canvas>
       <div class="editor-tools">
         <button class="action" type="button" data-rotate>↻ Повернуть</button>
         <button class="action" type="button" data-reset>Сбросить</button>
+        <button class="action" type="button" data-earlier>← Раньше</button>
+        <button class="action" type="button" data-later>Позже →</button>
         <button class="action" type="button" data-remove>Удалить фото</button>
       </div>
       <label>Формат кадра
@@ -35,7 +38,7 @@
       <label>Положение по вертикали <input type="range" min="0" max="100" value="50" data-y></label>
       <small class="muted" data-file-name></small>
     </section>
-    <noscript><label for="fallback-file">Загрузить фото</label><input id="fallback-file" type="file" name="file" accept="image/*"></noscript>
+    <noscript><label for="fallback-file">Загрузить фото</label><input id="fallback-file" type="file" name="file" accept="image/*" multiple></noscript>
     <label for="text">Описание</label><textarea class="field" id="text" name="text" rows="5" placeholder="Что происходит на снимке?"></textarea>
     <button class="new-button submit" type="submit">Опубликовать</button>
   </form>
