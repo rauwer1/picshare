@@ -1,0 +1,62 @@
+"""Exercise the comment and follower flows with a temporary database."""
+import os
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+
+class SocialFlowTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.temp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        os.environ["DATABASE_PATH"] = str(Path(cls.temp.name) / "test.db")
+        os.environ["PICSHARE_SKIP_GALLERY"] = "1"
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+        from main import app
+        from data import db_session
+        from data.users import User
+        from data.posts import Post
+        cls.app = app
+        cls.app.config.update(TESTING=True)
+        with db_session.create_session() as db:
+            first = User(username="first", email="first@example.test", avatar_url="")
+            second = User(username="second", email="second@example.test", avatar_url="")
+            db.add_all([first, second])
+            db.flush()
+            cls.first, cls.second = first.id, second.id
+            post = Post(user_id=first.id, text="Example", image_url="/art/0.svg")
+            db.add(post)
+            db.flush()
+            cls.post_id = post.id
+            db.commit()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.temp.cleanup()
+
+    def test_follow_comment_and_like(self):
+        client = self.app.test_client()
+        with client.session_transaction() as session:
+            session["_user_id"] = str(self.second)
+            session["_fresh"] = True
+        response = client.post(f"/social/follow/{self.first}")
+        self.assertTrue(response.get_json()["active"])
+        response = client.post(f"/post/{self.post_id}/comments", data={"text": "Nice view"})
+        self.assertEqual(response.status_code, 302)
+        from data import db_session
+        from data.social import Comment
+        with db_session.create_session() as db:
+            comment_id = db.query(Comment).filter_by(post_id=self.post_id).one().id
+        response = client.post(f"/social/comment_like/{comment_id}")
+        self.assertEqual(response.get_json()["count"], 1)
+        self.assertIn(b"Nice view", client.get(f"/post/{self.post_id}").data)
+        with client.session_transaction() as session:
+            session["_user_id"] = str(self.first)
+        self.assertIn(b"notification-count", client.get("/notifications").data)
+        client.post("/notifications")
+        self.assertNotIn(b"notification-count", client.get("/notifications").data)
+
+
+if __name__ == "__main__":
+    unittest.main()

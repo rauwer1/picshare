@@ -57,7 +57,8 @@ const cases = [
   {path: '/__visual_review/login', width: 1280, selector: '.feed-layout'},
   {path: '/following', width: 390, selector: '.feed-layout'},
   {path: '/create_post', width: 1280, selector: '.form-panel'},
-  {path: '/edit_profile', width: 390, selector: '.form-panel'}
+  {path: '/edit_profile', width: 390, selector: '.form-panel'},
+  {path: '/notifications', width: 390, selector: '.side-panel'}
 ];
 const frame = document.getElementById('page');
 const results = [];
@@ -89,6 +90,11 @@ async function review() {
       if (target && item.selector === '.form-panel') {
         checks.form = parseFloat(win.getComputedStyle(target).borderTopLeftRadius) > 0;
       }
+      if (item.path === '/create_post') {
+        const zone = doc.querySelector('.drop-zone');
+        checks.dropZone = Boolean(zone && win.getComputedStyle(zone).borderTopStyle === 'dashed');
+      }
+      if (item.path === '/post/1') checks.comments = Boolean(doc.querySelector('#comments'));
       if (theme) {
         const before = doc.documentElement.dataset.theme;
         theme.click();
@@ -247,6 +253,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="picshare-review-", ignore_cleanup_errors=True) as temp:
         os.environ["DATABASE_PATH"] = str(Path(temp) / "review.db")
         os.environ["SECRET_KEY"] = secrets.token_hex(32)
+        os.environ["PICSHARE_SKIP_GALLERY"] = "1"
         sys.path.insert(0, str(ROOT))
         from flask import redirect, request, url_for
         from flask_login import login_user
@@ -301,7 +308,7 @@ def main():
                 stop_browser(process)
             (output / "report.json").write_text(json.dumps(checks, ensure_ascii=False, indent=2), encoding="utf-8")
             failures = [case for case in checks if "error" in case or not all(case.get("checks", {}).values())]
-            if len(checks) != 10 or failures:
+            if len(checks) != 11 or failures:
                 print("Visual checks failed. See", output / "report.json", file=sys.stderr)
                 return 1
             screenshot = output / "desktop-mobile.png"

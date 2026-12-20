@@ -1,10 +1,25 @@
 {% extends "base.html" %}
+{% import "ui.html" as ui %}
 {% block content %}
 <div class="form-panel">
   <div class="eyebrow">НОВАЯ ПУБЛИКАЦИЯ</div><h1>Поделитесь кадром</h1>
   <p class="muted">Выберите изображение и добавьте небольшую историю.</p>
   <form method="post" enctype="multipart/form-data">
-    <label for="file">Изображение</label><input class="field" id="file" type="file" name="file" accept="image/*" required>
+    <div class="drop-zone" data-drop-zone>
+      <input class="file-input" id="file" type="file" name="file" accept="image/jpeg,image/png,image/gif,image/webp,image/avif" required>
+      <label class="drop-label" for="file">
+        <span class="upload-mark">{{ ui.icon('upload') }}</span>
+        <strong>Перетащите изображение сюда</strong>
+        <span>или нажмите, чтобы выбрать файл</span>
+        <small>JPG, PNG, GIF, WebP, AVIF</small>
+      </label>
+      <div class="file-preview" hidden>
+        <img alt="Предпросмотр изображения">
+        <span class="file-name"></span>
+        <button type="button" class="action remove-file">Убрать</button>
+      </div>
+      <p class="file-message" role="status" aria-live="polite"></p>
+    </div>
     <label for="text">Описание</label><textarea class="field" id="text" name="text" rows="5" placeholder="Что происходит на снимке?"></textarea>
     <button class="new-button submit" type="submit">Опубликовать</button>
   </form>

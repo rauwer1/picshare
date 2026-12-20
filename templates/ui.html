@@ -11,6 +11,9 @@
 {% elif name == 'sun' %}<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>
 {% elif name == 'search' %}<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>
 {% elif name == 'spark' %}<path d="m12 2 2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2Z"/>
+{% elif name == 'bell' %}<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 20a2 2 0 0 0 4 0"/>
+{% elif name == 'comment' %}<path d="M21 11a9 9 0 0 1-9 9H4l2-4a9 9 0 1 1 15-5Z"/>
+{% elif name == 'upload' %}<path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/>
 {% endif %}</svg>
 {%- endmacro %}
 
@@ -31,6 +34,7 @@
 <div class="actions">
   <button type="button" class="action like {{ 'is-active' if c.liked else '' }}" data-action="like" data-target="{{ c.post.id }}" aria-label="Нравится" aria-pressed="{{ 'true' if c.liked else 'false' }}">{{ icon('heart') }} <span data-count>{{ c.likes }}</span></button>
   <button type="button" class="action repost {{ 'is-active' if c.reposted else '' }}" data-action="repost" data-target="{{ c.post.id }}" aria-label="Репост" aria-pressed="{{ 'true' if c.reposted else 'false' }}">{{ icon('repeat') }} <span data-count>{{ c.reposts }}</span></button>
+  <a class="action" href="{{ url_for('post', id=c.post.id, _anchor='comments') }}" aria-label="Комментарии">{{ icon('comment') }}</a>
 </div>
 {%- endmacro %}
 
@@ -43,7 +47,9 @@
   {% if c.post.image_url %}<a class="card-image" href="{{ url_for('post', id=c.post.id) }}"><img src="{{ c.post.image_url }}" alt="Иллюстрация к публикации" loading="lazy"></a>{% endif %}
   <div class="card-body">
     {% if c.post.text %}<p>{{ c.post.text }}</p>{% endif %}
+    {% if c.credit %}<p class="photo-credit"><a href="{{ c.credit.source }}" target="_blank" rel="noopener">{{ c.credit.credit }} ↗</a></p>{% endif %}
     <div class="card-footer">{{ actions(c) }} <a class="detail-link" href="{{ url_for('post', id=c.post.id) }}">Открыть <span aria-hidden="true">↗</span></a></div>
   </div>
 </article>
 {%- endmacro %}
+
