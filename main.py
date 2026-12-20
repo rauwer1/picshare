@@ -12,11 +12,12 @@ from sqlalchemy import or_
 
 from data import db_session
 from data.login_form import LoginForm
-from data.posts import Post, PostImage
+from data.posts import Post, PostImage, PostAttribution
 from data.register import RegisterForm
 from data.social import Comment, CommentLike, Follow, Like, Notification, Repost
 from data.users import User
 from gallery_data import CREDITS, seed_gallery
+from content_import import seed_nasa_collection
 from people_search import find_people, recommend_people
 
 # Resolve project folders relative to this file, regardless of the launch directory.
@@ -42,9 +43,13 @@ cloudinary.config(
     api_secret=os.environ.get("CLOUDINARY_API_SECRET"),
     secure=True,
 )
-db_session.global_init(os.environ.get("DATABASE_PATH", str(BASE_DIR / "db" / "data.db")))
+database_path = os.environ.get("DATABASE_PATH", str(BASE_DIR / "db" / "data.db"))
+Path(database_path).parent.mkdir(parents=True, exist_ok=True)
+db_session.global_init(database_path)
 if not os.environ.get("PICSHARE_SKIP_GALLERY"):
     seed_gallery()
+if not os.environ.get("PICSHARE_SKIP_COLLECTION"):
+    seed_nasa_collection()
 
 
 @login_manager.user_loader
@@ -93,16 +98,21 @@ def card_data(db, posts, viewer, repost_authors=None):
     images = {}
     for image in db.query(PostImage).order_by(PostImage.post_id, PostImage.position).all():
         images.setdefault(image.post_id, []).append(image.image_url)
+    attributions = {item.post_id: item for item in db.query(PostAttribution).all()}
     cards = []
     for post in posts:
         author = users.get(post.user_id)
         if not author:
             continue
         actor_id = (repost_authors or {}).get(post.id)
+        attribution = attributions.get(post.id)
+        credit = ({"source": attribution.source, "credit": attribution.credit,
+                   "category": attribution.category, "collection": True}
+                  if attribution else CREDITS.get(post.image_url))
         cards.append(dict(post=post, author=author, liked=post.id in liked,
                           reposted=post.id in reposted, following=author.id in following,
                           likes=like_counts[post.id], reposts=repost_counts[post.id],
-                          actor=users.get(actor_id), credit=CREDITS.get(post.image_url),
+                          actor=users.get(actor_id), credit=credit,
                           images=images.get(post.id) or ([post.image_url] if post.image_url else [])))
     return cards
 
@@ -284,6 +294,25 @@ def add_comment(id):
     return redirect(url_for("post", id=id, _anchor=f"comment-{comment_id}"))
 
 
+@app.route("/post/<int:id>/delete", methods=["POST"])
+@login_required
+def delete_post(id):
+    with db_session.create_session() as db:
+        post = db.get(Post, id)
+        if not post:
+            abort(404)
+        if post.user_id != current_user.id:
+            abort(403)
+        comment_ids = [comment.id for comment in db.query(Comment).filter_by(post_id=id).all()]
+        db.query(CommentLike).filter(CommentLike.comment_id.in_(comment_ids)).delete(synchronize_session=False)
+        db.query(Comment).filter_by(post_id=id).delete(synchronize_session=False)
+        for model in (Like, Repost, PostImage, PostAttribution):
+            db.query(model).filter_by(post_id=id).delete(synchronize_session=False)
+        db.delete(post)
+        db.commit()
+    return redirect(url_for("profile", user_id=current_user.id))
+
+
 @app.route("/notifications", methods=["GET", "POST"])
 @login_required
 def notifications():
@@ -399,6 +428,7 @@ def delete_profile():
         db.query(Like).filter(or_(Like.user_id == viewer, Like.post_id.in_(post_ids))).delete(synchronize_session=False)
         db.query(Repost).filter(or_(Repost.user_id == viewer, Repost.post_id.in_(post_ids))).delete(synchronize_session=False)
         db.query(PostImage).filter(PostImage.post_id.in_(post_ids)).delete(synchronize_session=False)
+        db.query(PostAttribution).filter(PostAttribution.post_id.in_(post_ids)).delete(synchronize_session=False)
         db.query(Follow).filter(or_(Follow.follower_id == viewer, Follow.following_id == viewer)).delete(synchronize_session=False)
         db.query(Post).filter_by(user_id=viewer).delete()
         if user:
