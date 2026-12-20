@@ -20,6 +20,67 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toast.classList.remove('visible'), 2300);
   };
+  const zone = document.querySelector('[data-drop-zone]');
+  if (zone) {
+    const input = zone.querySelector('input[type="file"]');
+    const preview = zone.querySelector('.file-preview');
+    const image = preview.querySelector('img');
+    const status = zone.querySelector('.file-message');
+    let previewUrl;
+    const showFile = () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      const file = input.files[0];
+      if (!file) {
+        preview.hidden = true;
+        image.removeAttribute('src');
+        zone.classList.remove('has-file');
+        status.textContent = '';
+        return;
+      }
+      if (!['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/avif'].includes(file.type)) {
+        input.value = '';
+        showFile();
+        status.textContent = 'Выберите изображение JPG, PNG, GIF, WebP или AVIF.';
+        return;
+      }
+      previewUrl = URL.createObjectURL(file);
+      image.src = previewUrl;
+      preview.querySelector('.file-name').textContent = file.name;
+      preview.hidden = false;
+      zone.classList.add('has-file');
+      status.textContent = 'Изображение добавлено';
+    };
+    input.addEventListener('change', showFile);
+    zone.querySelector('.remove-file').addEventListener('click', () => {
+      input.value = '';
+      showFile();
+      input.focus();
+    });
+    let dragDepth = 0;
+    zone.addEventListener('dragenter', (event) => {
+      event.preventDefault();
+      dragDepth++;
+      zone.classList.add('dragging');
+    });
+    zone.addEventListener('dragover', (event) => { event.preventDefault(); });
+    zone.addEventListener('dragleave', (event) => {
+      event.preventDefault();
+      if (--dragDepth <= 0) { dragDepth = 0; zone.classList.remove('dragging'); }
+    });
+    zone.addEventListener('drop', (event) => {
+      event.preventDefault();
+      dragDepth = 0;
+      zone.classList.remove('dragging');
+      if (event.dataTransfer.files.length !== 1) {
+        status.textContent = 'Добавьте одно изображение.';
+        return;
+      }
+      const transfer = new DataTransfer();
+      transfer.items.add(event.dataTransfer.files[0]);
+      input.files = transfer.files;
+      showFile();
+    });
+  }
   document.addEventListener('click', async (event) => {
     const button = event.target.closest('button[data-action]');
     if (!button || button.disabled) return;
@@ -46,7 +107,8 @@
       const messages = {
         like: result.active ? 'Добавлено в понравившиеся' : 'Лайк убран',
         repost: result.active ? 'Публикация добавлена в репосты' : 'Репост убран',
-        follow: result.active ? 'Подписка оформлена' : 'Подписка отменена'
+        follow: result.active ? 'Подписка оформлена' : 'Подписка отменена',
+        comment_like: result.active ? 'Комментарий понравился' : 'Лайк убран'
       };
       notify(messages[action]);
     } catch (error) {
@@ -56,3 +118,4 @@
     }
   });
 })();
+

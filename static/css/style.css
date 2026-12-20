@@ -158,3 +158,83 @@ textarea.field { resize: vertical; }
   100% { opacity: 0; box-shadow: -16px -12px var(--heart), 14px -15px var(--heart), 17px 9px var(--heart), -14px 12px var(--heart); }
 }
 
+/* Translucent surfaces and a light sweep on interactive stickers. */
+body {
+  background:
+    radial-gradient(ellipse at 8% 0%, color-mix(in srgb, var(--accent) 15%, transparent), transparent 38%),
+    radial-gradient(ellipse at 96% 28%, color-mix(in srgb, #f7a58d 12%, transparent), transparent 36%),
+    var(--bg);
+  background-attachment: fixed;
+}
+.topbar {
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+.card, .side-panel, .form-panel, .profile-panel, .empty {
+  background: color-mix(in srgb, var(--surface) 87%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-color: color-mix(in srgb, var(--line) 75%, white);
+}
+.new-button, .follow-button, button.action, .icon-button, .brand-mark {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition: transform .22s cubic-bezier(.2, 1.6, .4, 1), box-shadow .22s, background .2s;
+}
+.new-button::before, .follow-button::before, button.action::before, .icon-button::before, .brand-mark::before {
+  content: "";
+  position: absolute;
+  inset: -35% -55%;
+  background: linear-gradient(110deg, transparent 38%, #ffffff65 49%, transparent 60%);
+  transform: translateX(-80%);
+  pointer-events: none;
+  z-index: -1;
+}
+.new-button:hover::before, .follow-button:hover::before, button.action:hover::before, .icon-button:hover::before, .brand-mark:hover::before {
+  animation: glass-shine .7s ease-out;
+}
+.new-button:active, .follow-button:active, button.action:active, .icon-button:active {
+  transform: scale(.91);
+}
+.new-button:hover, .follow-button:hover, button.action:hover, .icon-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 14px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+button.action.pulse, .follow-button.pulse { animation: sticker-spring .55s cubic-bezier(.2, .8, .3, 1.5); }
+@keyframes glass-shine { to { transform: translateX(80%); } }
+@keyframes sticker-spring {
+  0%, 100% { transform: scale(1); }
+  30% { transform: scale(1.18) rotate(-5deg); }
+  60% { transform: scale(.94) rotate(3deg); }
+  80% { transform: scale(1.04); }
+}
+.notification-link { position: relative; }
+.notification-count {
+  position: absolute; top: 0; right: 0; min-width: 17px; height: 17px;
+  padding: 0 3px; border-radius: 20px; background: var(--heart); color: white;
+  font-size: 10px; font-weight: 800; line-height: 17px; text-align: center;
+}
+.comments-panel { margin-top: 16px; }
+.photo-credit { font-size: 12px; color: var(--muted); }
+.comment-form { display: grid; gap: 9px; margin: 14px 0; }
+.comment-form .new-button { justify-self: start; }
+.comment, .notice { padding: 16px 0; border-top: 1px solid var(--line); }
+.comment p { margin: 10px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.notice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.notice small { color: var(--muted); }
+.notice.unread { border-left: 3px solid var(--accent); padding-left: 10px; }
+.drop-zone { position: relative; margin: 16px 0; border: 2px dashed var(--line); border-radius: 19px; background: var(--surface-2); transition: border-color .2s, transform .3s; }
+.file-input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.form-panel .drop-label { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 26px 12px; margin: 0; cursor: pointer; color: var(--muted); text-align: center; font-weight: 500; }
+.drop-label strong { color: var(--ink); font-size: 17px; }
+.upload-mark { display: grid; place-items: center; width: 45px; height: 45px; border-radius: 14px; background: var(--accent-soft); color: var(--accent); }
+.drop-zone.dragging, .drop-zone:focus-within { border-color: var(--accent); }
+.drop-zone.dragging { transform: scale(1.02); }
+.file-preview:not([hidden]) { display: flex; align-items: center; gap: 10px; padding: 12px; animation: sticker-spring .5s ease; }
+.file-preview img { width: 62px; height: 62px; object-fit: cover; border-radius: 10px; }
+.file-name { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 13px; }
+.file-message { margin: 0; color: var(--muted); text-align: center; font-size: 13px; }
+.file-message:not(:empty) { padding: 5px 10px 10px; }
+

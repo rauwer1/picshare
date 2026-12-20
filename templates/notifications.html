@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% import "ui.html" as ui %}
+{% block content %}
+<section class="narrow side-panel">
+  <div class="eyebrow">{{ ui.icon('bell') }} PICSHARE</div>
+  <h1>Уведомления</h1>
+  {% if unread_notifications %}
+  <form method="post"><button class="new-button" type="submit">Отметить прочитанными</button></form>
+  {% endif %}
+  {% for notice in notices %}
+    {% set actor = actors.get(notice.actor_id) %}
+    {% if actor %}
+    <article class="notice {{ 'unread' if not notice.is_read else '' }}">
+      <a class="author-link" href="{{ url_for('profile', user_id=actor.id) }}">{{ ui.avatar(actor) }} <strong>{{ actor.username }}</strong></a>
+      <span>подписался на вас</span>
+      <small>{{ notice.created_at.strftime('%d.%m.%Y %H:%M') }} UTC</small>
+    </article>
+    {% endif %}
+  {% else %}<p class="muted">Новых уведомлений пока нет.</p>{% endfor %}
+</section>
+{% endblock %}

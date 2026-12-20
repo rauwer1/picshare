@@ -14,8 +14,9 @@ from data import db_session
 from data.login_form import LoginForm
 from data.posts import Post
 from data.register import RegisterForm
-from data.social import Follow, Like, Repost
+from data.social import Comment, CommentLike, Follow, Like, Notification, Repost
 from data.users import User
+from gallery_data import CREDITS, seed_gallery
 
 # Resolve project folders relative to this file, regardless of the launch directory.
 BASE_DIR = Path(__file__).resolve().parent
@@ -41,6 +42,8 @@ cloudinary.config(
     secure=True,
 )
 db_session.global_init(os.environ.get("DATABASE_PATH", str(BASE_DIR / "db" / "data.db")))
+if not os.environ.get("PICSHARE_SKIP_GALLERY"):
+    seed_gallery()
 
 
 @login_manager.user_loader
@@ -51,6 +54,15 @@ def load_user(user_id):
 
 def viewer_id():
     return current_user.id if current_user.is_authenticated else None
+
+
+@app.context_processor
+def notification_badge():
+    if not current_user.is_authenticated:
+        return {"unread_notifications": 0}
+    with db_session.create_session() as db:
+        count = db.query(Notification).filter_by(recipient_id=current_user.id, is_read=False).count()
+    return {"unread_notifications": count}
 
 
 def save_image(file):
@@ -86,7 +98,7 @@ def card_data(db, posts, viewer, repost_authors=None):
         cards.append(dict(post=post, author=author, liked=post.id in liked,
                           reposted=post.id in reposted, following=author.id in following,
                           likes=like_counts[post.id], reposts=repost_counts[post.id],
-                          actor=users.get(actor_id)))
+                          actor=users.get(actor_id), credit=CREDITS.get(post.image_url)))
     return cards
 
 
@@ -205,7 +217,43 @@ def post(id):
         item = db.get(Post, id)
         if not item:
             abort(404)
-        return render_template("post.html", card=card_data(db, [item], viewer)[0])
+        comments = db.query(Comment).filter_by(post_id=id).order_by(Comment.created_at, Comment.id).all()
+        authors = {u.id: u for u in db.query(User).all()}
+        likes = db.query(CommentLike).filter(CommentLike.comment_id.in_([c.id for c in comments])).all()
+        counts = Counter(l.comment_id for l in likes)
+        liked = {l.comment_id for l in likes if l.user_id == viewer}
+        entries = [dict(comment=c, author=authors.get(c.user_id), likes=counts[c.id], liked=c.id in liked)
+                   for c in comments]
+        return render_template("post.html", card=card_data(db, [item], viewer)[0], comments=entries)
+
+
+@app.route("/post/<int:id>/comments", methods=["POST"])
+@login_required
+def add_comment(id):
+    text = request.form.get("text", "").strip()
+    if not text or len(text) > 1000:
+        return redirect(url_for("post", id=id, comment_error=1, _anchor="comments"))
+    with db_session.create_session() as db:
+        if not db.get(Post, id):
+            abort(404)
+        comment = Comment(post_id=id, user_id=current_user.id, text=text)
+        db.add(comment)
+        db.commit()
+        comment_id = comment.id
+    return redirect(url_for("post", id=id, _anchor=f"comment-{comment_id}"))
+
+
+@app.route("/notifications", methods=["GET", "POST"])
+@login_required
+def notifications():
+    with db_session.create_session() as db:
+        if request.method == "POST":
+            db.query(Notification).filter_by(recipient_id=current_user.id).update({"is_read": True})
+            db.commit()
+            return redirect(url_for("notifications"))
+        notices = db.query(Notification).filter_by(recipient_id=current_user.id).order_by(Notification.id.desc()).all()
+        actors = {u.id: u for u in db.query(User).all()}
+        return render_template("notifications.html", notices=notices, actors=actors)
 
 
 @app.route("/social/<action>/<int:target>", methods=["POST"])
@@ -223,8 +271,21 @@ def social_action(action, target):
                 db.delete(item)
             else:
                 db.add(Follow(follower_id=viewer, following_id=target))
+                db.add(Notification(recipient_id=target, actor_id=viewer))
             db.commit()
             return jsonify(active=active)
+        if action == "comment_like":
+            if not db.get(Comment, target):
+                abort(404)
+            item = db.get(CommentLike, (viewer, target))
+            active = item is None
+            if item:
+                db.delete(item)
+            else:
+                db.add(CommentLike(user_id=viewer, comment_id=target))
+            db.commit()
+            count = db.query(CommentLike).filter_by(comment_id=target).count()
+            return jsonify(active=active, count=count)
         if action not in {"like", "repost"}:
             abort(404)
         if not db.get(Post, target):
@@ -275,6 +336,10 @@ def delete_profile():
     with db_session.create_session() as db:
         user = db.get(User, viewer)
         post_ids = [p.id for p in db.query(Post).filter_by(user_id=viewer).all()]
+        comment_ids = [c.id for c in db.query(Comment).filter(or_(Comment.user_id == viewer, Comment.post_id.in_(post_ids))).all()]
+        db.query(CommentLike).filter(or_(CommentLike.user_id == viewer, CommentLike.comment_id.in_(comment_ids))).delete(synchronize_session=False)
+        db.query(Comment).filter(Comment.id.in_(comment_ids)).delete(synchronize_session=False)
+        db.query(Notification).filter(or_(Notification.recipient_id == viewer, Notification.actor_id == viewer)).delete(synchronize_session=False)
         db.query(Like).filter(or_(Like.user_id == viewer, Like.post_id.in_(post_ids))).delete(synchronize_session=False)
         db.query(Repost).filter(or_(Repost.user_id == viewer, Repost.post_id.in_(post_ids))).delete(synchronize_session=False)
         db.query(Follow).filter(or_(Follow.follower_id == viewer, Follow.following_id == viewer)).delete(synchronize_session=False)
