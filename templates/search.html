@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% import "ui.html" as ui %}
+{% block content %}
+<div class="search-page">
+  <div class="feed-heading">
+    <div class="eyebrow">{{ ui.icon('search') }} ПОИСК ЛЮДЕЙ</div>
+    <h1>Результаты поиска</h1>
+    {% if query %}<p>По запросу «{{ query }}» найдено {{ matches|length }}.</p>
+    {% else %}<p>Введите имя или логин в строке поиска.</p>{% endif %}
+  </div>
+  {% if matches %}
+  <section class="people-section" aria-label="Найденные люди">
+    <h2>Найденные люди</h2>
+    <div class="people-grid">
+      {% for person in matches %}
+      <article class="person-card">
+        <a class="author-link" href="{{ url_for('profile', user_id=person.id) }}">{{ ui.avatar(person) }}
+          <span><strong>{{ person.name or person.username }} {{ person.surname or '' }}</strong><small>@{{ person.username }}</small></span>
+        </a>
+        {{ ui.follow(person, person.id in following, viewer) }}
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% elif query %}<div class="empty"><h2>Никого не нашли</h2><p class="muted">Попробуйте другое имя или логин.</p></div>{% endif %}
+  {% if recommendations %}
+  <section class="people-section" aria-label="Рекомендации">
+    <h2>Советуем подписаться</h2>
+    <p class="muted">Авторы с похожими интересами и связями в PicShare.</p>
+    <div class="people-grid">
+      {% for person in recommendations %}
+      <article class="person-card">
+        <a class="author-link" href="{{ url_for('profile', user_id=person.id) }}">{{ ui.avatar(person) }}
+          <span><strong>{{ person.name or person.username }} {{ person.surname or '' }}</strong><small>@{{ person.username }}</small></span>
+        </a>
+        {{ ui.follow(person, person.id in following, viewer) }}
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

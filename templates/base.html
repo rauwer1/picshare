@@ -19,8 +19,14 @@
       <a href="{{ url_for('following_feed') }}" aria-label="Подписки" class="{{ 'selected' if request.endpoint == 'following_feed' else '' }}">{{ ui.icon('users') }}<span>Подписки</span></a>
       {% endif %}
     </nav>
-    <form class="search" action="{{ url_for('search_user') }}" method="get">
-      {{ ui.icon('search') }}<input name="username" placeholder="Найти автора" aria-label="Найти автора"><button type="submit" class="sr-only">Найти</button>
+    <form class="search" action="{{ url_for('search_user') }}" method="get" data-people-search
+          data-suggestions-url="{{ url_for('search_suggestions') }}">
+      {{ ui.icon('search') }}
+      <input name="username" placeholder="Найти автора" aria-label="Найти автора" maxlength="100"
+             value="{{ query if request.endpoint == 'search_user' else '' }}" autocomplete="off"
+             role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-suggestions">
+      <button type="submit" class="sr-only">Найти</button>
+      <div class="search-suggestions" id="search-suggestions" role="listbox" aria-label="Подсказки поиска" hidden></div>
     </form>
     <div class="header-actions">
       <button class="icon-button theme-toggle" type="button" aria-label="Переключить тему" title="Переключить тему"><span class="moon">{{ ui.icon('moon') }}</span><span class="sun">{{ ui.icon('sun') }}</span></button>

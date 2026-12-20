@@ -62,6 +62,17 @@ class SocialFlowTest(unittest.TestCase):
         self.assertEqual(client.get(f"/profile/{self.second}/connections/friends").status_code, 403)
         self.assertEqual(client.get(f"/profile/{self.second}/connections/followers").status_code, 200)
 
+    def test_people_search(self):
+        client = self.app.test_client()
+        response = client.get("/search/suggestions", query_string={"q": "@FIRST"})
+        self.assertEqual(response.get_json()["people"][0]["id"], self.first)
+        response = client.get("/search", query_string={"username": "first"})
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"first", response.data)
+        self.assertIn(b"second", response.data)
+        response = client.get("/search", query_string={"username": "missing"})
+        self.assertEqual(response.status_code, 200)
+
 
 if __name__ == "__main__":
     unittest.main()
