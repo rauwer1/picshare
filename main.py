@@ -17,6 +17,7 @@ from data.register import RegisterForm
 from data.social import Comment, CommentLike, Follow, Like, Notification, Repost
 from data.users import User
 from gallery_data import CREDITS, seed_gallery
+from people_search import find_people, recommend_people
 
 # Resolve project folders relative to this file, regardless of the launch directory.
 BASE_DIR = Path(__file__).resolve().parent
@@ -353,13 +354,27 @@ def edit_profile():
 
 @app.route("/search")
 def search_user():
-    query = request.args.get("username", "").strip()
-    if query:
-        with db_session.create_session() as db:
-            user = db.query(User).filter(User.username.contains(query)).first()
-            if user:
-                return redirect(url_for("profile", user_id=user.id))
-    return redirect(url_for("base"))
+    query = request.args.get("username", "").strip()[:100]
+    viewer = viewer_id()
+    with db_session.create_session() as db:
+        users = db.query(User).all()
+        matches = find_people(users, query)
+        recommendations, following = recommend_people(db, users, matches, query, viewer)
+        return render_template("search.html", query=query, matches=matches,
+                               recommendations=recommendations, following=following, viewer=viewer)
+
+
+@app.route("/search/suggestions")
+def search_suggestions():
+    query = request.args.get("q", "").strip()[:100]
+    if not query:
+        return jsonify(people=[])
+    with db_session.create_session() as db:
+        people = find_people(db.query(User).all(), query)[:6]
+        return jsonify(people=[dict(id=user.id, username=user.username,
+                                    name=" ".join(filter(None, [user.name, user.surname])),
+                                    avatar=user.avatar_url or "",
+                                    url=url_for("profile", user_id=user.id)) for user in people])
 
 
 @app.route("/delete_profile", methods=["POST"])

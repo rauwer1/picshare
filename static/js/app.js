@@ -20,6 +20,97 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toast.classList.remove('visible'), 2300);
   };
+  const search = document.querySelector('[data-people-search]');
+  if (search) {
+    const input = search.querySelector('input');
+    const list = search.querySelector('[role="listbox"]');
+    let timer, controller, selected = -1;
+    const close = () => {
+      list.hidden = true;
+      list.replaceChildren();
+      input.setAttribute('aria-expanded', 'false');
+      input.removeAttribute('aria-activedescendant');
+      selected = -1;
+    };
+    const select = (index) => {
+      const options = [...list.querySelectorAll('[role="option"]')];
+      if (!options.length) return;
+      selected = (index + options.length) % options.length;
+      options.forEach((option, i) => option.setAttribute('aria-selected', String(i === selected)));
+      input.setAttribute('aria-activedescendant', options[selected].id);
+      options[selected].scrollIntoView({ block: 'nearest' });
+    };
+    const show = (people) => {
+      close();
+      people.forEach((person, index) => {
+        const link = document.createElement('a');
+        link.href = person.url;
+        link.id = 'search-option-' + index;
+        link.setAttribute('role', 'option');
+        link.setAttribute('aria-selected', 'false');
+        link.tabIndex = -1;
+        const avatar = document.createElement('span');
+        avatar.className = 'avatar';
+        if (person.avatar) {
+          const image = document.createElement('img');
+          image.src = person.avatar;
+          image.alt = '';
+          avatar.append(image);
+        } else {
+          avatar.textContent = (person.username || '?').slice(0, 1).toUpperCase();
+        }
+        const text = document.createElement('span');
+        const title = document.createElement('strong');
+        title.textContent = person.name || person.username;
+        const subtitle = document.createElement('small');
+        subtitle.textContent = '@' + person.username;
+        text.append(title, subtitle);
+        link.append(avatar, text);
+        list.append(link);
+      });
+      if (people.length) {
+        list.hidden = false;
+        input.setAttribute('aria-expanded', 'true');
+      }
+    };
+    input.addEventListener('input', () => {
+      clearTimeout(timer);
+      controller?.abort();
+      close();
+      const query = input.value.trim();
+      if (!query) return;
+      timer = setTimeout(async () => {
+        controller = new AbortController();
+        try {
+          const url = new URL(search.dataset.suggestionsUrl, location.origin);
+          url.searchParams.set('q', query);
+          const response = await fetch(url, { signal: controller.signal });
+          if (!response.ok) return;
+          const result = await response.json();
+          if (input.value.trim() === query && document.activeElement === input) show(result.people);
+        } catch (error) {
+          if (error.name !== 'AbortError') close();
+        }
+      }, 180);
+    });
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        clearTimeout(timer); controller?.abort(); close();
+      } else if (!list.hidden && event.key === 'ArrowDown') {
+        event.preventDefault(); select(selected + 1);
+      } else if (!list.hidden && event.key === 'ArrowUp') {
+        event.preventDefault(); select(selected < 0 ? list.children.length - 1 : selected - 1);
+      } else if (!list.hidden && event.key === 'Enter' && selected >= 0) {
+        event.preventDefault(); list.children[selected].click();
+      }
+    });
+    search.addEventListener('focusout', (event) => {
+      if (!search.contains(event.relatedTarget)) {
+        clearTimeout(timer); controller?.abort(); close();
+      }
+    });
+    search.addEventListener('submit', () => { clearTimeout(timer); controller?.abort(); close(); });
+  }
   const zone = document.querySelector('[data-drop-zone]');
   if (zone) {
     const input = zone.querySelector('input[type="file"]');

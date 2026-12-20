@@ -60,7 +60,8 @@ const cases = [
   {path: '/edit_profile', width: 390, selector: '.form-panel'},
   {path: '/notifications', width: 390, selector: '.side-panel'},
   {path: '/profile/1/connections/followers', width: 390, selector: '.connections-panel'},
-  {path: '/profile/1/connections/friends', width: 1280, selector: '.connections-panel'}
+  {path: '/profile/1/connections/friends', width: 1280, selector: '.connections-panel'},
+  {path: '/search?username=visual_demo', width: 390, selector: '.search-page'}
 ];
 const frame = document.getElementById('page');
 const results = [];
@@ -114,6 +115,17 @@ async function review() {
         checks.crop = preview.width === preview.height;
       }
       if (item.path === '/post/1') checks.comments = Boolean(doc.querySelector('#comments'));
+      if (item.path === '/') {
+        const search = doc.querySelector('[data-people-search] input');
+        search.focus();
+        search.value = 'visual_demo';
+        search.dispatchEvent(new win.Event('input', { bubbles: true }));
+        await new Promise(resolve => setTimeout(resolve, 700));
+        checks.suggestions = Boolean(!doc.querySelector('#search-suggestions').hidden &&
+          doc.querySelector('#search-suggestions [role="option"]'));
+        search.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        checks.dismissSuggestions = doc.querySelector('#search-suggestions').hidden;
+      }
       if (theme) {
         const before = doc.documentElement.dataset.theme;
         theme.click();
@@ -183,6 +195,19 @@ function populate(frame) {
   }, 'image/png');
 }
 </script></body></html>"""
+
+SEARCH_PREVIEW = """<!doctype html><html><head><meta charset="utf-8">
+<style>
+body { margin: 0; padding: 18px; background: #dcdce7; color: #242239; font: 16px system-ui; }
+main { display: flex; align-items: flex-start; gap: 20px; }
+h2 { margin: 0 0 10px; font-size: 16px; }
+iframe { border: 0; border-radius: 12px; background: white; }
+</style></head><body><main>
+<section><h2>Результаты поиска</h2><iframe title="Результаты" width="920" height="950"
+src="/search?username=visual_demo"></iframe></section>
+<section><h2>Подсказки</h2><iframe title="Подсказки" width="420" height="950" src="/"
+onload="const input = this.contentDocument.querySelector('[data-people-search] input'); input.focus(); input.value = 'visual'; input.dispatchEvent(new this.contentWindow.Event('input', {bubbles:true}))"></iframe></section>
+</main></body></html>"""
 
 
 def start_browser(browser, profile, arguments):
@@ -347,6 +372,10 @@ def main():
         def editor_preview():
             return EDITOR_PREVIEW
 
+        @app.get("/__visual_review/search-preview")
+        def search_preview():
+            return SEARCH_PREVIEW
+
         @app.post("/__visual_review/result")
         def visual_result():
             probe_results.extend(request.get_json())
@@ -377,7 +406,7 @@ def main():
                 stop_browser(process)
             (output / "report.json").write_text(json.dumps(checks, ensure_ascii=False, indent=2), encoding="utf-8")
             failures = [case for case in checks if "error" in case or not all(case.get("checks", {}).values())]
-            if len(checks) != 13 or failures:
+            if len(checks) != 14 or failures:
                 print("Visual checks failed. See", output / "report.json", file=sys.stderr)
                 return 1
             screenshot = output / "desktop-mobile.png"
@@ -394,6 +423,12 @@ def main():
                 print("Editor screenshot failed.", file=sys.stderr)
                 return 1
             shutil.copyfile(editor_image, output / "editor-friends.png")
+            search_image = Path(temp) / "search.png"
+            if not capture_preview(browser, str(Path(temp) / "search-profile"),
+                                   origin + "/__visual_review/search-preview", search_image):
+                print("Search screenshot failed.", file=sys.stderr)
+                return 1
+            shutil.copyfile(search_image, output / "search.png")
             print("Visual checks passed. Screenshots:", output)
             return 0
         finally:

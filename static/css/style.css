@@ -264,4 +264,34 @@ button.action.pulse, .follow-button.pulse { animation: sticker-spring .55s cubic
 .has-file .drop-label .upload-mark, .has-file .drop-label strong, .has-file .drop-label small { display: none; }
 .has-file .drop-label .pick-caption { font-size: 0; }
 .has-file .drop-label .pick-caption::after { content: "Заменить фото"; font-size: 14px; }
+.search { position: relative; }
+.search-suggestions {
+  position: absolute; top: calc(100% + 8px); left: 0; right: 0; z-index: 30;
+  padding: 6px; border: 1px solid var(--line); border-radius: 16px;
+  background: var(--surface); box-shadow: var(--shadow);
+  max-height: min(390px, 55vh); overflow-y: auto;
+}
+.search-suggestions a, .person-card { display: flex; align-items: center; gap: 10px; }
+.search-suggestions a { padding: 8px; border-radius: 11px; color: var(--ink); }
+.search-suggestions a:hover, .search-suggestions a[aria-selected="true"] {
+  background: var(--accent-soft); color: var(--accent); text-decoration: none;
+}
+.search-suggestions small, .person-card small { display: block; color: var(--muted); font-size: 12px; }
+.search-page { max-width: 1000px; margin: auto; }
+.people-section { margin: 24px 0; }
+.people-section h2 { margin-bottom: 5px; }
+.people-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px; margin-top: 14px; }
+.person-card {
+  justify-content: space-between; flex-wrap: wrap; padding: 14px;
+  border: 1px solid var(--line); border-radius: 18px;
+  background: color-mix(in srgb, var(--surface) 87%, transparent); box-shadow: var(--shadow);
+}
+.stats a {
+  padding: 4px 8px; border-radius: 9px;
+  transition: color .18s, background .18s;
+}
+.stats a:hover, .stats a:focus-visible {
+  color: var(--accent); background: var(--accent-soft);
+  font-weight: 750; text-decoration: none;
+}
 
