@@ -118,3 +118,8 @@ https://www.nasa.gov/nasa-brand-center/images-and-media/
 Владелец может открыть свою публикацию и нажать «Удалить публикацию».
 Удаление также убирает связанные комментарии, лайки и репосты.
 
+## Coolify и Umami
+
+Конфигурация для Coolify находится в `compose.coolify.yaml`. Порядок запуска
+PicShare, Umami и панели посещаемости описан в [docs/coolify.md](docs/coolify.md).
+

@@ -1,0 +1,12 @@
+.git
+.codex
+.venv
+__pycache__
+**/__pycache__
+*.pyc
+db
+**/*.db
+static/uploads
+artifacts
+.env
+.env.*

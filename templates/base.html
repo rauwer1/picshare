@@ -8,6 +8,10 @@
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/mark.svg') }}">
   <script>try { document.documentElement.dataset.theme = localStorage.getItem('picshare-theme') || 'light'; } catch (e) {}</script>
   <link rel="stylesheet" data-site-style href="{{ url_for('static', filename='css/style.css', v=asset_version('css/style.css')) }}">
+  {% if umami_public and request.endpoint != 'analytics.admin_analytics' %}
+  <script defer src="{{ umami_public }}/script.js" data-website-id="{{ umami_website }}"
+          data-exclude-search="true" data-exclude-hash="true" data-do-not-track="true"></script>
+  {% endif %}
 </head>
 <body>
 <header class="topbar">
@@ -29,6 +33,7 @@
       <div class="search-suggestions" id="search-suggestions" role="listbox" aria-label="Подсказки поиска" hidden></div>
     </form>
     <div class="header-actions">
+      {% if analytics_admin %}<a class="icon-button" href="{{ url_for('analytics.admin_analytics') }}" title="Аналитика" aria-label="Аналитика">{{ ui.icon('chart') }}</a>{% endif %}
       <button class="icon-button theme-toggle" type="button" aria-label="Переключить тему" title="Переключить тему"><span class="moon">{{ ui.icon('moon') }}</span><span class="sun">{{ ui.icon('sun') }}</span></button>
       {% if current_user.is_authenticated %}
       <a class="icon-button notification-link" href="{{ url_for('notifications') }}" aria-label="Уведомления{% if unread_notifications %}, новых {{ unread_notifications }}{% endif %}" title="Уведомления">{{ ui.icon('bell') }}{% if unread_notifications %}<span class="notification-count">{{ unread_notifications }}</span>{% endif %}</a>
@@ -42,6 +47,7 @@
   </div>
 </header>
 <main class="page">{% block content %}{% endblock %}</main>
+<footer class="site-footer"><span>PicShare</span><a href="{{ url_for('analytics.privacy') }}">Конфиденциальность</a></footer>
 <div class="toast" role="status" aria-live="polite"></div>
 <script src="{{ url_for('static', filename='js/app.js', v=asset_version('js/app.js')) }}" defer></script>
 {% block scripts %}{% endblock %}

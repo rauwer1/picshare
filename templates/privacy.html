@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="narrow side-panel">
+  <div class="eyebrow">PICSHARE</div><h1>Конфиденциальность</h1>
+  {% if analytics_enabled %}
+  <p>Для оценки посещаемости PicShare использует Umami. Панель показывает
+    сводные показатели посещений и просмотров страниц.</p>
+  <p>Параметры поиска в адресе исключены из отправляемых данных аналитики.
+    При доступном сигнале Do Not Track трекер отключает сбор.</p>
+  {% else %}<p>Аналитика Umami на этом экземпляре PicShare не включена.</p>{% endif %}
+</section>
+{% endblock %}

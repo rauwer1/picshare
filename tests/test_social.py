@@ -125,6 +125,32 @@ class SocialFlowTest(unittest.TestCase):
             self.assertFalse(db.query(PostImage).filter_by(post_id=post_id).all())
             self.assertFalse(db.query(PostAttribution).filter_by(post_id=post_id).all())
 
+    def test_analytics_dashboard(self):
+        from unittest.mock import patch, Mock
+        settings = {
+            "PICSHARE_ADMIN_USER_ID": str(self.first),
+            "UMAMI_PUBLIC_URL": "https://stats.example.test",
+            "UMAMI_INTERNAL_URL": "http://umami:3000",
+            "UMAMI_WEBSITE_ID": "12345678-1234-1234-1234-123456789abc",
+            "UMAMI_API_KEY": "test-key",
+        }
+        client = self.app.test_client()
+        with patch.dict(os.environ, settings):
+            self.assertIn(b"script.js", client.get("/").data)
+            with client.session_transaction() as session:
+                session["_user_id"] = str(self.second)
+                session["_fresh"] = True
+            self.assertEqual(client.get("/admin/analytics").status_code, 403)
+            with client.session_transaction() as session:
+                session["_user_id"] = str(self.first)
+            response = Mock()
+            response.json.return_value = {"visitors": 12, "visits": 18, "pageviews": 42}
+            with patch("analytics.requests.get", return_value=response):
+                page = client.get("/admin/analytics?period=30d")
+            self.assertEqual(page.status_code, 200)
+            self.assertIn(b"42", page.data)
+            self.assertNotIn(b"test-key", page.data)
+
     def test_z_collection_import_is_once(self):
         from content_import import seed_nasa_collection
         from data import db_session
