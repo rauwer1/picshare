@@ -294,4 +294,23 @@ button.action.pulse, .follow-button.pulse { animation: sticker-spring .55s cubic
   color: var(--accent); background: var(--accent-soft);
   font-weight: 750; text-decoration: none;
 }
+.post-gallery { position: relative; }
+.gallery-slide[hidden] { display: none; }
+.gallery-arrow, .gallery-count {
+  position: absolute; color: white; background: #211a39b8;
+  backdrop-filter: blur(8px); border: 0;
+}
+.gallery-arrow {
+  top: 50%; transform: translateY(-50%); width: 34px; height: 34px;
+  border-radius: 50%; font-size: 26px; line-height: 1;
+}
+.gallery-arrow:hover { background: var(--accent); }
+.gallery-arrow.previous { left: 8px; }
+.gallery-arrow.next { right: 8px; }
+.gallery-count { bottom: 8px; right: 8px; border-radius: 20px; padding: 3px 9px; font-size: 12px; }
+.photo-list { display: flex; gap: 8px; overflow-x: auto; padding: 3px 2px 12px; }
+.photo-thumb { position: relative; flex: none; padding: 2px; border: 2px solid transparent; border-radius: 11px; background: transparent; }
+.photo-thumb[aria-pressed="true"] { border-color: var(--accent); }
+.photo-thumb img { display: block; width: 56px; height: 48px; object-fit: cover; border-radius: 7px; }
+.photo-thumb span { position: absolute; bottom: 3px; right: 3px; background: #211a39b8; color: white; font-size: 10px; padding: 0 4px; border-radius: 5px; }
 

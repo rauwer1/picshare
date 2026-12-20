@@ -12,7 +12,7 @@ from sqlalchemy import or_
 
 from data import db_session
 from data.login_form import LoginForm
-from data.posts import Post
+from data.posts import Post, PostImage
 from data.register import RegisterForm
 from data.social import Comment, CommentLike, Follow, Like, Notification, Repost
 from data.users import User
@@ -90,6 +90,9 @@ def card_data(db, posts, viewer, repost_authors=None):
     following = {item.following_id for item in follows}
     like_counts = Counter(item.post_id for item in likes)
     repost_counts = Counter(item.post_id for item in reposts)
+    images = {}
+    for image in db.query(PostImage).order_by(PostImage.post_id, PostImage.position).all():
+        images.setdefault(image.post_id, []).append(image.image_url)
     cards = []
     for post in posts:
         author = users.get(post.user_id)
@@ -99,7 +102,8 @@ def card_data(db, posts, viewer, repost_authors=None):
         cards.append(dict(post=post, author=author, liked=post.id in liked,
                           reposted=post.id in reposted, following=author.id in following,
                           likes=like_counts[post.id], reposts=repost_counts[post.id],
-                          actor=users.get(actor_id), credit=CREDITS.get(post.image_url)))
+                          actor=users.get(actor_id), credit=CREDITS.get(post.image_url),
+                          images=images.get(post.id) or ([post.image_url] if post.image_url else [])))
     return cards
 
 
@@ -233,11 +237,15 @@ def connections(user_id, kind):
 @login_required
 def create_post():
     if request.method == "POST":
-        file = request.files.get("file")
-        if file and file.filename:
-            image_url = save_image(file)
+        files = [file for file in request.files.getlist("file") if file.filename]
+        if files:
+            image_urls = [save_image(file) for file in files]
             with db_session.create_session() as db:
-                db.add(Post(text=request.form.get("text", ""), image_url=image_url, user_id=current_user.id))
+                item = Post(text=request.form.get("text", ""), image_url=image_urls[0], user_id=current_user.id)
+                db.add(item)
+                db.flush()
+                db.add_all(PostImage(post_id=item.id, position=index, image_url=url)
+                           for index, url in enumerate(image_urls))
                 db.commit()
             return redirect(url_for("base"))
     return render_template("create_post.html")
@@ -390,6 +398,7 @@ def delete_profile():
         db.query(Notification).filter(or_(Notification.recipient_id == viewer, Notification.actor_id == viewer)).delete(synchronize_session=False)
         db.query(Like).filter(or_(Like.user_id == viewer, Like.post_id.in_(post_ids))).delete(synchronize_session=False)
         db.query(Repost).filter(or_(Repost.user_id == viewer, Repost.post_id.in_(post_ids))).delete(synchronize_session=False)
+        db.query(PostImage).filter(PostImage.post_id.in_(post_ids)).delete(synchronize_session=False)
         db.query(Follow).filter(or_(Follow.follower_id == viewer, Follow.following_id == viewer)).delete(synchronize_session=False)
         db.query(Post).filter_by(user_id=viewer).delete()
         if user:
