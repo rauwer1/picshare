@@ -2,6 +2,12 @@
 {% import "ui.html" as ui %}
 {% block content %}
 <div class="narrow"><a class="back-link" href="{{ url_for('base') }}">← Вернуться в ленту</a>{{ ui.card(card) }}
+  {% if current_user.is_authenticated and current_user.id == card.author.id %}
+  <form class="post-delete" method="post" action="{{ url_for('delete_post', id=card.post.id) }}"
+        onsubmit="return confirm('Удалить эту публикацию?')">
+    <button class="text-danger" type="submit">Удалить публикацию</button>
+  </form>
+  {% endif %}
   <section class="side-panel comments-panel" id="comments">
     <h2>Комментарии</h2>
     {% if current_user.is_authenticated %}

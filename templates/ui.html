@@ -59,8 +59,16 @@
   </div>
   {% endif %}
   <div class="card-body">
-    {% if c.post.text %}<p>{{ c.post.text }}</p>{% endif %}
-    {% if c.credit %}<p class="photo-credit"><a href="{{ c.credit.source }}" target="_blank" rel="noopener">{{ c.credit.credit }} ↗</a></p>{% endif %}
+    {% if c.credit and c.credit.collection %}
+      <span class="topic-tag">{{ c.credit.category }} · Редакционная подборка</span>
+      {% set parts = c.post.text.split('\n\n', 1) %}
+      <h2 class="collection-title">{{ parts[0] }}</h2>
+      {% if parts|length > 1 %}<p>{{ parts[1] }}</p>{% endif %}
+    {% elif c.post.text %}<p>{{ c.post.text }}</p>{% endif %}
+    {% if c.credit %}<p class="photo-credit">
+      {% if c.credit.collection %}Иллюстрация к теме · {{ c.credit.credit }} · <a href="{{ c.credit.source }}" target="_blank" rel="noopener">Материал по теме ↗</a>
+      {% else %}<a href="{{ c.credit.source }}" target="_blank" rel="noopener">{{ c.credit.credit }} ↗</a>{% endif %}
+    </p>{% endif %}
     <div class="card-footer">{{ actions(c) }} <a class="detail-link" href="{{ url_for('post', id=c.post.id) }}">Открыть <span aria-hidden="true">↗</span></a></div>
   </div>
 </article>

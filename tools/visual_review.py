@@ -119,6 +119,7 @@ async function review() {
       }
       if (item.path === '/post/1') checks.comments = Boolean(doc.querySelector('#comments'));
       if (item.path === '/') {
+        checks.collection = Boolean(doc.querySelector('.topic-tag') && doc.querySelector('.collection-title'));
         const gallery = doc.querySelector('[data-gallery]');
         if (gallery) {
           gallery.querySelector('[data-gallery-next]').click();
@@ -342,6 +343,7 @@ def main():
         os.environ["DATABASE_PATH"] = str(Path(temp) / "review.db")
         os.environ["SECRET_KEY"] = secrets.token_hex(32)
         os.environ["PICSHARE_SKIP_GALLERY"] = "1"
+        os.environ["PICSHARE_SKIP_COLLECTION"] = "1"
         sys.path.insert(0, str(ROOT))
         from flask import redirect, request, url_for
         from flask_login import login_user
@@ -349,7 +351,7 @@ def main():
         from main import app
         from data import db_session
         from data.users import User
-        from data.posts import Post, PostImage
+        from data.posts import Post, PostImage, PostAttribution
         from data.social import Follow
         probe_done = threading.Event()
         probe_results = []
@@ -370,6 +372,12 @@ def main():
             db.add(post)
             db.flush()
             db.add_all(PostImage(post_id=post.id, position=i, image_url=f"/art/{i}.svg") for i in range(3))
+            collection = Post(user_id=user.id, text="Звёздные дюны Сахары\n\nПесчаные гряды в пустыне.",
+                              image_url="/static/gallery/nasa/001.jpg")
+            db.add(collection)
+            db.flush()
+            db.add(PostAttribution(post_id=collection.id, credit="NASA/JPL-Caltech",
+                                   source="https://images.nasa.gov/details/PIA17411", category="Земля"))
             db.commit()
 
         @app.get("/__visual_review")
