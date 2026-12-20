@@ -1,0 +1,3 @@
+[agents.visual_reviewer]
+description = "Проверяет отображение интерфейса PicShare в браузере."
+config_file = "visual-reviewer.toml"

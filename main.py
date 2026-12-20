@@ -1,5 +1,6 @@
 import os
 from collections import Counter
+from hashlib import sha256
 from pathlib import Path
 from uuid import uuid4
 
@@ -25,14 +26,12 @@ app = Flask(
     static_url_path="/static",
 )
 
-# Send the same stylesheet and script with every rendered page. This avoids
-# missing or stale asset requests when the app is opened locally.
-site_css = (BASE_DIR / "static" / "css" / "style.css").read_text(encoding="utf-8")
-site_js = (BASE_DIR / "static" / "js" / "app.js").read_text(encoding="utf-8")
-app.jinja_env.globals.update(
-    site_style_tag=f"<style>\n{site_css}\n</style>",
-    site_script_tag=f"<script>\n{site_js}\n</script>",
-)
+# Version static URLs by content so edited styles are fetched on the next page load.
+def asset_version(filename):
+    return sha256((BASE_DIR / "static" / filename).read_bytes()).hexdigest()[:12]
+
+
+app.jinja_env.globals["asset_version"] = asset_version
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-only-change-me")
 login_manager = LoginManager(app)
 cloudinary.config(
@@ -112,7 +111,7 @@ def feed(following_only=False):
             if repost.post_id in all_cards and repost.user_id in users:
                 activity.append(dict(all_cards[repost.post_id], actor=users[repost.user_id]))
         suggestions = [u for u in users.values() if u.id != viewer and u.id not in following][:5]
-        return render_template("see_posts.html", cards=activity + cards, following_only=following_only,
+        return render_template("index.html", cards=activity + cards, following_only=following_only,
                                suggestions=suggestions, following=following, viewer=viewer)
 
 
@@ -305,3 +304,4 @@ def art(scene):
 
 if __name__ == "__main__":
     app.run()
+

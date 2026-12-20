@@ -31,6 +31,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .nav a.selected, .nav a:hover { color: var(--accent); background: var(--accent-soft); }
 .search { display: flex; align-items: center; gap: 9px; flex: 1; max-width: 340px; min-width: 110px; margin-left: auto; padding: 10px 13px; border-radius: 14px; background: var(--surface-2); color: var(--muted); }
 .search input { border: 0; outline: 0; background: transparent; color: var(--ink); width: 100%; min-width: 0; }
+.search input::placeholder { color: var(--muted); opacity: 1; }
 .header-actions { gap: 10px; }
 .icon-button, .action { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 12px; background: var(--surface-2); color: var(--muted); padding: 10px; }
 .icon-button:hover, .action:hover { color: var(--accent); background: var(--accent-soft); }
@@ -156,3 +157,4 @@ textarea.field { resize: vertical; }
   0% { opacity: 1; box-shadow: 0 0 var(--heart), 0 0 var(--heart), 0 0 var(--heart), 0 0 var(--heart); }
   100% { opacity: 0; box-shadow: -16px -12px var(--heart), 14px -15px var(--heart), 17px 9px var(--heart), -14px 12px var(--heart); }
 }
+

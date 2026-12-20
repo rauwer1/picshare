@@ -1,40 +1,35 @@
+{% extends "base.html" %}
 {% import "ui.html" as ui %}
-<!doctype html>
-<html lang="ru" data-theme="light">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PicShare — лента кадров</title>
-  <script>try { document.documentElement.dataset.theme = localStorage.getItem('picshare-theme') || 'light'; } catch (e) {}</script>
-  {{ site_style_tag | safe }}
-</head>
-<body>
-<header class="topbar">
-  <div class="topbar-inner">
-    <a class="brand" href="{{ url_for('base') }}"><span class="brand-mark">{{ ui.icon('camera') }}</span>PicShare</a>
-    <nav class="nav" aria-label="Основная навигация">
-      <a href="{{ url_for('base') }}" aria-label="Лента" class="{{ 'selected' if request.endpoint in ['base','see_posts'] else '' }}">{{ ui.icon('home') }}<span>Лента</span></a>
-      {% if current_user.is_authenticated %}
-      <a href="{{ url_for('following_feed') }}" aria-label="Подписки" class="{{ 'selected' if request.endpoint == 'following_feed' else '' }}">{{ ui.icon('users') }}<span>Подписки</span></a>
-      {% endif %}
-    </nav>
-    <form class="search" action="{{ url_for('search_user') }}" method="get">
-      {{ ui.icon('search') }}<input name="username" placeholder="Найти автора" aria-label="Найти автора"><button type="submit" class="sr-only">Найти</button>
-    </form>
-    <div class="header-actions">
-      <button class="icon-button theme-toggle" type="button" aria-label="Переключить тему" title="Переключить тему"><span class="moon">{{ ui.icon('moon') }}</span><span class="sun">{{ ui.icon('sun') }}</span></button>
-      {% if current_user.is_authenticated %}
-      <a class="new-button" href="{{ url_for('create_post') }}">{{ ui.icon('plus') }} <span>Создать</span></a>
-      <a class="account-link" href="{{ url_for('profile', user_id=current_user.id) }}" title="Профиль">{{ ui.avatar(current_user) }}</a>
-      <a class="logout-link" href="{{ url_for('logout') }}">Выйти</a>
-      {% else %}
-      <a class="new-button" href="{{ url_for('login') }}">Войти</a>
-      {% endif %}
+{% block content %}
+<div class="feed-layout">
+  <section class="feed">
+    <div class="feed-heading">
+      <div class="eyebrow">{{ ui.icon('spark') }} PICSHARE</div>
+      <h1>{{ 'Мои подписки' if following_only else 'Лента вдохновения' }}</h1>
+      <p>{{ 'Публикации авторов, на которых вы подписаны.' if following_only else 'Открывайте кадры, находите авторов и делитесь историями.' }}</p>
     </div>
-  </div>
-</header>
-<main class="page">{% block content %}{% endblock %}</main>
-<div class="toast" role="status" aria-live="polite"></div>
-{{ site_script_tag | safe }}
-</body>
-</html>
+    {% if cards %}
+    <div class="card-grid">{% for c in cards %}{{ ui.card(c) }}{% endfor %}</div>
+    {% else %}
+    <div class="empty"><h2>Пока здесь тихо</h2><p>{{ 'Подпишитесь на авторов, чтобы увидеть их публикации.' if following_only else 'Создайте первую публикацию, чтобы наполнить ленту.' }}</p>
+    <a class="new-button" href="{{ url_for('base') if following_only else url_for('create_post') }}">{{ 'Открыть ленту' if following_only else 'Создать пост' }}</a></div>
+    {% endif %}
+  </section>
+  <aside class="sidebar">
+    {% if not current_user.is_authenticated %}
+    <div class="welcome-panel"><div class="eyebrow">{{ ui.icon('spark') }} ДОБРО ПОЖАЛОВАТЬ</div><h2>Ваши кадры ждут</h2><p>Создайте профиль, чтобы ставить лайки, подписываться и делиться публикациями.</p><a class="new-button" href="{{ url_for('register') }}">Создать аккаунт</a></div>
+    {% endif %}
+    {% if suggestions %}
+    <div class="side-panel"><h2>Авторы</h2><p class="muted">Найдите интересных людей</p>
+      {% for user in suggestions %}
+      <div class="suggestion">
+        <a class="author-link" href="{{ url_for('profile', user_id=user.id) }}">{{ ui.avatar(user) }} <strong>{{ user.username }}</strong></a>
+        {{ ui.follow(user, user.id in following, viewer) }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}
+

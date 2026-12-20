@@ -1,4 +1,4 @@
-{% extends "index.html" %}
+{% extends "base.html" %}
 {% import "ui.html" as ui %}
 {% block content %}
 <section class="profile-panel">
@@ -21,3 +21,4 @@
 <form class="delete-form" action="{{ url_for('delete_profile') }}" method="post" onsubmit="return confirm('Удалить профиль и его публикации?')"><button class="text-danger" type="submit">Удалить профиль</button></form>
 {% endif %}
 {% endblock %}
+
