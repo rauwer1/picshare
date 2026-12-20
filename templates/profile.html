@@ -1,69 +1,23 @@
 {% extends "index.html" %}
-
+{% import "ui.html" as ui %}
 {% block content %}
-<div
-    style="max-width: 500px; margin: 50px auto; background: white; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); overflow: hidden;">
-    <div
-        style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 60px; text-align: center;">
-        <h2>Мой профиль</h2>
+<section class="profile-panel">
+  <div class="profile-cover"></div>
+  <div class="profile-info">
+    {{ ui.avatar(user, 'avatar-large') }}
+    <div class="profile-title"><h1>{{ user.name or user.username }} {{ user.surname or '' }}</h1><p>@{{ user.username }}</p></div>
+    <div class="profile-controls">
+    {% if viewer == user.id %}
+      <a class="new-button" href="{{ url_for('edit_profile') }}">Редактировать</a> <a class="back-link" href="{{ url_for('logout') }}">Выйти</a>
+    {% else %}{{ ui.follow(user, following, viewer) }}{% endif %}
     </div>
-
-    <div class="profile-avatar-container">
-        <img src="{{ user.avatar_url }}" class="profile-avatar" alt="Avatar">
-    </div>
-
-    <div style="padding: 30px;">
-        <div style="margin-bottom: 20px;">
-            <div style="font-weight: bold; color: #666; margin-bottom: 5px;">Имя</div>
-            <div style="font-size: 18px; padding: 10px; background: #f5f5f5; border-radius: 8px;">{{ user.name
-                }}</div>
-        </div>
-
-        <div style="margin-bottom: 20px;">
-            <div style="font-weight: bold; color: #666; margin-bottom: 5px;">Фамилия</div>
-            <div style="font-size: 18px; padding: 10px; background: #f5f5f5; border-radius: 8px;">{{
-                user.surname }}</div>
-        </div>
-
-        <div style="margin-bottom: 20px;">
-            <div style="font-weight: bold; color: #666; margin-bottom: 5px;">Логин</div>
-            <div style="font-size: 18px; padding: 10px; background: #f5f5f5; border-radius: 8px;">{{
-                user.username }}</div>
-        </div>
-
-        <div style="margin-bottom: 20px;">
-            <div style="font-weight: bold; color: #666; margin-bottom: 5px;">Email</div>
-            <div style="font-size: 18px; padding: 10px; background: #f5f5f5; border-radius: 8px;">{{ user.email
-                }}</div>
-        </div>
-        {% if user.id == current_user.id%}
-        <a href="/edit_profile"><button class="btn-primary">Редактировать</button></a>
-        {% endif %}
-    </div>
-    <hr style="margin: 40px 0; border: 0; border-top: 1px solid #ddd;">
-
-    <h3 style="text-align: center; color: #764ba2;">Публикации пользователя</h3>
-
-    <div class="posts-container">
-        {% if posts %}
-        {% for post in posts %}
-        <div class="post-item">
-            <img src="{{ post.image_url }}" alt="Post image">
-            <div class="post-info">
-                <p>{{ post.text }}</p>
-                <a href="/post/{{ post.id }}" class="btn-detail">Читать полностью →</a>
-            </div>
-        </div>
-        {% endfor %}
-        {% else %}
-        <p style="text-align: center; color: gray;">Пока нет ни одного поста 😢</p>
-        {% endif %}
-    </div>
-    {% if user.id == current_user.id%}
-    <div style="margin: 50px auto; text-align: center;">
-    <form action="/delete_profile" method="post" onsubmit="return confirm('Подтвердите удаление профиля');">
-        <button type="submit" class="btn-logout">Удалить профиль</button>
-    </form>
-    {% endif %}
-</div>
-    {% endblock %}
+    <div class="stats"><span><strong>{{ cards|length }}</strong> публикаций</span><span><strong>{{ followers }}</strong> подписчиков</span><span><strong>{{ following_count }}</strong> подписок</span></div>
+  </div>
+</section>
+<h2 class="section-title">Публикации</h2>
+{% if cards %}<div class="card-grid profile-grid">{% for c in cards %}{{ ui.card(c) }}{% endfor %}</div>
+{% else %}<div class="empty">У пользователя пока нет публикаций.</div>{% endif %}
+{% if viewer == user.id %}
+<form class="delete-form" action="{{ url_for('delete_profile') }}" method="post" onsubmit="return confirm('Удалить профиль и его публикации?')"><button class="text-danger" type="submit">Удалить профиль</button></form>
+{% endif %}
+{% endblock %}

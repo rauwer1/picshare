@@ -1,19 +1,16 @@
 {% extends "index.html" %}
 {% block content %}
-<div class="form-container">
-  <h2>Создать аккаунт</h2>
-  <form action="" method="post">
+<div class="form-panel">
+  <div class="eyebrow">PICSHARE</div><h1>Создать аккаунт</h1><p class="muted">Соберите свою коллекцию историй.</p>
+  <form method="post">
     {{ form.hidden_tag() }}
-    {% for field in [form.name, form.surname, form.username, form.email, form.password, form.password_again] %}
-    <p>
-      {{ field.label }}
-      {{ field(class="form-control") }}
-      {% for error in field.errors %}<div style="color:#b94f4a;font-size:13px;margin-top:5px;">{{ error }}</div>{% endfor %}
-    </p>
+    {% for field, label in [(form.name, 'Имя'), (form.surname, 'Фамилия'), (form.username, 'Логин'), (form.email, 'Email'), (form.password, 'Пароль'), (form.password_again, 'Повторите пароль')] %}
+    <label for="{{ field.id }}">{{ label }}</label>{{ field(class="field") }}
+    {% for error in field.errors %}<p class="error">{{ error }}</p>{% endfor %}
     {% endfor %}
-    <p>{{ form.submit(class="btn-primary") }}</p>
-    {% if message %}<p style="text-align:center;color:#b94f4a;">{{ message }}</p>{% endif %}
+    {% if message %}<p class="error">{{ message }}</p>{% endif %}
+    <button class="new-button submit" type="submit">Зарегистрироваться</button>
   </form>
-  <p style="text-align:center;color:#718078;">Уже есть аккаунт? <a href="/login">Войти</a></p>
+  <p class="form-foot">Уже есть аккаунт? <a href="{{ url_for('login') }}">Войти</a></p>
 </div>
 {% endblock %}
