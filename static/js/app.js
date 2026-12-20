@@ -94,6 +94,11 @@
       }
       if (!response.ok) throw new Error('Не удалось сохранить действие');
       const result = await response.json();
+      if (action === 'follow') {
+        document.querySelectorAll('[data-friend-status="' + target + '"]').forEach((badge) => {
+          badge.hidden = !result.friends;
+        });
+      }
       document.querySelectorAll('button[data-action="' + action + '"][data-target="' + target + '"]').forEach((item) => {
         item.classList.toggle('is-active', result.active);
         item.setAttribute('aria-pressed', String(result.active));

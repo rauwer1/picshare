@@ -38,5 +38,6 @@
 <main class="page">{% block content %}{% endblock %}</main>
 <div class="toast" role="status" aria-live="polite"></div>
 <script src="{{ url_for('static', filename='js/app.js', v=asset_version('js/app.js')) }}" defer></script>
+{% block scripts %}{% endblock %}
 </body>
 </html>

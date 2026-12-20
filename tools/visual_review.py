@@ -58,7 +58,9 @@ const cases = [
   {path: '/following', width: 390, selector: '.feed-layout'},
   {path: '/create_post', width: 1280, selector: '.form-panel'},
   {path: '/edit_profile', width: 390, selector: '.form-panel'},
-  {path: '/notifications', width: 390, selector: '.side-panel'}
+  {path: '/notifications', width: 390, selector: '.side-panel'},
+  {path: '/profile/1/connections/followers', width: 390, selector: '.connections-panel'},
+  {path: '/profile/1/connections/friends', width: 1280, selector: '.connections-panel'}
 ];
 const frame = document.getElementById('page');
 const results = [];
@@ -93,6 +95,23 @@ async function review() {
       if (item.path === '/create_post') {
         const zone = doc.querySelector('.drop-zone');
         checks.dropZone = Boolean(zone && win.getComputedStyle(zone).borderTopStyle === 'dashed');
+        const source = doc.createElement('canvas');
+        source.width = 120; source.height = 80;
+        const blob = await new Promise(resolve => source.toBlob(resolve, 'image/png'));
+        const transfer = new win.DataTransfer();
+        transfer.items.add(new win.File([blob], 'sample.png', {type: 'image/png'}));
+        const input = doc.querySelector('#file');
+        input.files = transfer.files;
+        input.dispatchEvent(new win.Event('change'));
+        await new Promise(resolve => setTimeout(resolve, 300));
+        const preview = doc.querySelector('[data-preview]');
+        checks.preview = !doc.querySelector('[data-editor-panel]').hidden && preview.width > 0;
+        doc.querySelector('[data-rotate]').click();
+        checks.rotate = preview.height > preview.width;
+        const ratio = doc.querySelector('[data-ratio]');
+        ratio.value = '1';
+        ratio.dispatchEvent(new win.Event('input'));
+        checks.crop = preview.width === preview.height;
       }
       if (item.path === '/post/1') checks.comments = Boolean(doc.querySelector('#comments'));
       if (theme) {
@@ -129,6 +148,41 @@ iframe { border: 0; border-radius: 12px; background: white; }
 <section><h2>Mobile · dark</h2><iframe title="Mobile" width="390" height="844" src="/"
 onload="this.contentDocument.querySelector('.theme-toggle')?.click()"></iframe></section>
 </main></body></html>"""
+
+EDITOR_PREVIEW = """<!doctype html><html><head><meta charset="utf-8">
+<style>
+body { margin: 0; padding: 18px; background: #dcdce7; color: #242239; font: 16px system-ui; }
+main { display: flex; align-items: flex-start; gap: 20px; }
+h2 { margin: 0 0 10px; font-size: 16px; }
+iframe { border: 0; border-radius: 12px; background: white; }
+</style></head><body><main>
+<section><h2>Редактор фотографии</h2><iframe title="Редактор" width="700" height="950"
+src="/__visual_review/login?view=editor" onload="populate(this)"></iframe></section>
+<section><h2>Личный профиль</h2><iframe title="Профиль" width="680" height="950"
+src="/__visual_review/login?view=profile"></iframe></section>
+</main><script>
+function populate(frame) {
+  const doc = frame.contentDocument;
+  const input = doc.querySelector('#file');
+  if (!input) return;
+  const canvas = doc.createElement('canvas');
+  canvas.width = 800; canvas.height = 500;
+  const ctx = canvas.getContext('2d');
+  const gradient = ctx.createLinearGradient(0, 0, 0, 500);
+  gradient.addColorStop(0, '#554199'); gradient.addColorStop(1, '#f4a594');
+  ctx.fillStyle = gradient; ctx.fillRect(0, 0, 800, 500);
+  ctx.fillStyle = '#f9dc9d'; ctx.beginPath(); ctx.arc(590, 150, 48, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#504886'; ctx.beginPath(); ctx.moveTo(0, 430);
+  ctx.lineTo(220, 180); ctx.lineTo(430, 390); ctx.lineTo(610, 245); ctx.lineTo(800, 420);
+  ctx.lineTo(800, 500); ctx.lineTo(0, 500); ctx.fill();
+  canvas.toBlob(blob => {
+    const transfer = new frame.contentWindow.DataTransfer();
+    transfer.items.add(new frame.contentWindow.File([blob], 'preview.png', {type: 'image/png'}));
+    input.files = transfer.files;
+    input.dispatchEvent(new frame.contentWindow.Event('change'));
+  }, 'image/png');
+}
+</script></body></html>"""
 
 
 def start_browser(browser, profile, arguments):
@@ -262,6 +316,7 @@ def main():
         from data import db_session
         from data.users import User
         from data.posts import Post
+        from data.social import Follow
         probe_done = threading.Event()
         probe_results = []
 
@@ -271,6 +326,12 @@ def main():
             user.set_password(secrets.token_urlsafe(24))
             db.add(user)
             db.flush()
+            friend = User(name="Мира", surname="Лесная", username="mira_frames",
+                          email="friend@example.test", avatar_url="")
+            db.add(friend)
+            db.flush()
+            db.add_all([Follow(follower_id=user.id, following_id=friend.id),
+                        Follow(follower_id=friend.id, following_id=user.id)])
             db.add(Post(user_id=user.id, text="Пейзаж на закате", image_url="/art/0.svg"))
             db.commit()
 
@@ -282,6 +343,10 @@ def main():
         def visual_preview():
             return PREVIEW
 
+        @app.get("/__visual_review/editor-preview")
+        def editor_preview():
+            return EDITOR_PREVIEW
+
         @app.post("/__visual_review/result")
         def visual_result():
             probe_results.extend(request.get_json())
@@ -292,6 +357,10 @@ def main():
         def visual_login():
             with db_session.create_session() as db:
                 login_user(db.get(User, 1))
+            if request.args.get("view") == "editor":
+                return redirect(url_for("create_post"))
+            if request.args.get("view") == "profile":
+                return redirect(url_for("profile", user_id=1))
             return redirect(url_for("base"))
 
         server = make_server("127.0.0.1", 0, app, threaded=True)
@@ -308,7 +377,7 @@ def main():
                 stop_browser(process)
             (output / "report.json").write_text(json.dumps(checks, ensure_ascii=False, indent=2), encoding="utf-8")
             failures = [case for case in checks if "error" in case or not all(case.get("checks", {}).values())]
-            if len(checks) != 11 or failures:
+            if len(checks) != 13 or failures:
                 print("Visual checks failed. See", output / "report.json", file=sys.stderr)
                 return 1
             screenshot = output / "desktop-mobile.png"
@@ -319,6 +388,12 @@ def main():
                 print("Screenshot failed:", screenshot, file=sys.stderr)
                 return 1
             shutil.copyfile(temporary_image, screenshot)
+            editor_image = Path(temp) / "editor.png"
+            if not capture_preview(browser, str(Path(temp) / "editor-profile"),
+                                   origin + "/__visual_review/editor-preview", editor_image):
+                print("Editor screenshot failed.", file=sys.stderr)
+                return 1
+            shutil.copyfile(editor_image, output / "editor-friends.png")
             print("Visual checks passed. Screenshots:", output)
             return 0
         finally:

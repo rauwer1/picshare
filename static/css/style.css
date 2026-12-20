@@ -237,4 +237,31 @@ button.action.pulse, .follow-button.pulse { animation: sticker-spring .55s cubic
 .file-name { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 13px; }
 .file-message { margin: 0; color: var(--muted); text-align: center; font-size: 13px; }
 .file-message:not(:empty) { padding: 5px 10px 10px; }
+.stats a { color: var(--muted); border-radius: 6px; }
+.stats a:hover { color: var(--accent); }
+.friends-panel { margin-top: 18px; padding: 22px; }
+.friends-heading, .connection-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.friends-heading h2 { margin: 6px 0; }
+.connection-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.connection-chips .author-link { padding: 5px 12px 5px 5px; background: var(--surface-2); border-radius: 30px; }
+.friend-badge:not([hidden]) { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font-weight: 700; }
+.friend-badge .icon { width: 17px; height: 17px; }
+.connection-row { padding: 14px 0; border-top: 1px solid var(--line); }
+.connections-panel { padding: 24px; }
+.connections-panel .eyebrow { margin-top: 18px; }
+.form-panel button.drop-label {
+  display: flex; width: 100%; flex-direction: column; align-items: center; gap: 5px;
+  padding: 26px 12px; border: 0; border-radius: 17px; background: transparent;
+  color: var(--muted); text-align: center;
+}
+.pick-caption { color: var(--accent); font-weight: 700; }
+.photo-editor { margin: 16px 0; padding: 14px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface-2); }
+.photo-editor canvas { display: block; width: 100%; height: auto; max-height: 360px; object-fit: contain; border-radius: 12px; background: var(--bg); }
+.editor-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.photo-editor input[type="range"] { display: block; width: 100%; accent-color: var(--accent); }
+.photo-editor select { margin-top: 6px; }
+.has-file .drop-label { padding: 10px; }
+.has-file .drop-label .upload-mark, .has-file .drop-label strong, .has-file .drop-label small { display: none; }
+.has-file .drop-label .pick-caption { font-size: 0; }
+.has-file .drop-label .pick-caption::after { content: "Заменить фото"; font-size: 14px; }
 

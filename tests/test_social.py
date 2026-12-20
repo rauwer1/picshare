@@ -56,6 +56,11 @@ class SocialFlowTest(unittest.TestCase):
         self.assertIn(b"notification-count", client.get("/notifications").data)
         client.post("/notifications")
         self.assertNotIn(b"notification-count", client.get("/notifications").data)
+        response = client.post(f"/social/follow/{self.second}")
+        self.assertTrue(response.get_json()["friends"])
+        self.assertEqual(client.get(f"/profile/{self.first}/connections/friends").status_code, 200)
+        self.assertEqual(client.get(f"/profile/{self.second}/connections/friends").status_code, 403)
+        self.assertEqual(client.get(f"/profile/{self.second}/connections/followers").status_code, 200)
 
 
 if __name__ == "__main__":

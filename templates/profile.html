@@ -9,11 +9,26 @@
     <div class="profile-controls">
     {% if viewer == user.id %}
       <a class="new-button" href="{{ url_for('edit_profile') }}">Редактировать</a> <a class="back-link" href="{{ url_for('logout') }}">Выйти</a>
-    {% else %}{{ ui.follow(user, following, viewer) }}{% endif %}
+    {% else %}{{ ui.follow(user, following, viewer) }}
+      {% if viewer %}<span class="friend-badge" data-friend-status="{{ user.id }}" {% if not friends_with_viewer %}hidden{% endif %}>{{ ui.icon('users') }} Вы друзья</span>{% endif %}
+    {% endif %}
     </div>
-    <div class="stats"><span><strong>{{ cards|length }}</strong> публикаций</span><span><strong>{{ followers }}</strong> подписчиков</span><span><strong>{{ following_count }}</strong> подписок</span></div>
+    <div class="stats"><span><strong>{{ cards|length }}</strong> публикаций</span>
+      <a href="{{ url_for('connections', user_id=user.id, kind='followers') }}"><strong>{{ followers }}</strong> подписчиков</a>
+      <a href="{{ url_for('connections', user_id=user.id, kind='following') }}"><strong>{{ following_count }}</strong> подписок</a>
+    </div>
   </div>
 </section>
+{% if viewer == user.id %}
+<section class="side-panel friends-panel">
+  <div class="friends-heading"><div><div class="eyebrow">{{ ui.icon('users') }} ВАШ КРУГ</div><h2>Друзья · {{ friend_count }}</h2></div>
+  <a class="detail-link" href="{{ url_for('connections', user_id=user.id, kind='friends') }}">Все друзья ↗</a></div>
+  <p class="muted">Друзьями становятся пользователи с взаимной подпиской.</p>
+  <div class="connection-chips">{% for friend in friends %}
+    <a class="author-link" href="{{ url_for('profile', user_id=friend.id) }}">{{ ui.avatar(friend) }} <strong>{{ friend.username }}</strong></a>
+  {% endfor %}</div>
+</section>
+{% endif %}
 <h2 class="section-title">Публикации</h2>
 {% if cards %}<div class="card-grid profile-grid">{% for c in cards %}{{ ui.card(c) }}{% endfor %}</div>
 {% else %}<div class="empty">У пользователя пока нет публикаций.</div>{% endif %}
