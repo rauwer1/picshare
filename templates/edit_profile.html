@@ -1,4 +1,4 @@
-{% extends "index.html" %}
+{% extends "base.html" %}
 {% block content %}
 <div class="form-panel">
   <div class="eyebrow">ПРОФИЛЬ</div><h1>Редактировать профиль</h1>
@@ -13,3 +13,4 @@
   <p class="form-foot"><a href="{{ url_for('profile', user_id=user.id) }}">Отмена</a></p>
 </div>
 {% endblock %}
+

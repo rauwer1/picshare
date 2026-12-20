@@ -1,3 +1,6 @@
-echo "__pycache__/" >> .gitignore
-echo "*.pyc" >> .gitignore
-#echo "db/data.db" >> .gitignore
+.venv/
+__pycache__/
+*.py[cod]
+artifacts/visual/
+static/uploads/
+db/*.db

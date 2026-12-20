@@ -1,5 +1,6 @@
-{% extends "index.html" %}
+{% extends "base.html" %}
 {% import "ui.html" as ui %}
 {% block content %}
 <div class="narrow"><a class="back-link" href="{{ url_for('base') }}">← Вернуться в ленту</a>{{ ui.card(card) }}</div>
 {% endblock %}
+
