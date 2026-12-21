@@ -1,0 +1,14 @@
+.venv/
+.codex/
+.git/
+__pycache__/
+**/__pycache__/
+*.pyc
+db/
+**/*.db
+static/uploads/
+artifacts/
+tests/
+tools/
+.env
+.env.*
