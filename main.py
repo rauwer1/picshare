@@ -46,11 +46,14 @@ cloudinary.config(
     secure=True,
 )
 database_path = os.environ.get("DATABASE_PATH", str(BASE_DIR / "db" / "data.db"))
-Path(database_path).parent.mkdir(parents=True, exist_ok=True)
+if os.environ.get("VERCEL") and not os.environ.get("DATABASE_URL"):
+    raise RuntimeError("DATABASE_URL is required on Vercel")
+if not os.environ.get("DATABASE_URL"):
+    Path(database_path).parent.mkdir(parents=True, exist_ok=True)
 db_session.global_init(database_path)
-if not os.environ.get("PICSHARE_SKIP_GALLERY"):
+if not os.environ.get("VERCEL") and not os.environ.get("PICSHARE_SKIP_GALLERY"):
     seed_gallery()
-if not os.environ.get("PICSHARE_SKIP_COLLECTION"):
+if not os.environ.get("VERCEL") and not os.environ.get("PICSHARE_SKIP_COLLECTION"):
     seed_nasa_collection()
 
 
@@ -76,6 +79,8 @@ def notification_badge():
 def save_image(file):
     if os.environ.get("CLOUDINARY_CLOUD_NAME"):
         return cloudinary.uploader.upload(file)["secure_url"]
+    if os.environ.get("VERCEL"):
+        abort(503, "Хранилище фотографий пока не подключено.")
     suffix = Path(file.filename or "").suffix.lower()
     if suffix not in {".jpg", ".jpeg", ".png", ".gif", ".webp", ".avif"}:
         abort(400, "Выберите изображение JPG, PNG, GIF, WebP или AVIF")
@@ -458,4 +463,3 @@ def art(scene):
 
 if __name__ == "__main__":
     app.run()
-
